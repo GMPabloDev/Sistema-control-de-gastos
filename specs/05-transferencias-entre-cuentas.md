@@ -1,6 +1,7 @@
 # SPEC 05 — Transferencias entre cuentas
 
 > **Status:** Implementado
+> **Amended by:** SPEC 06 (las cuentas con canales de pago vinculados también protegen su tipo y eliminación)
 > **Depends on:** SPEC 04
 > **Supersedes:** SPEC 03 (saldo y protección financiera de las cuentas: historial compuesto solo por ingresos y gastos → historial compuesto por movimientos y transferencias)
 > **Date:** 2026-08-17
