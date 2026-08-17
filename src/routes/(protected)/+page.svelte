@@ -2,7 +2,13 @@
 	import { goto } from '$app/navigation';
 	import { onMount } from 'svelte';
 	import { auth } from '$lib/auth/auth.svelte';
-	import { createAccount, listAccounts } from '$lib/accounts/account-service';
+	import {
+		createAccount,
+		deleteAccount,
+		listAccounts,
+		setAccountArchived,
+		updateAccount
+	} from '$lib/accounts/account-service';
 	import {
 		accountTypes,
 		currencies,
@@ -17,12 +23,13 @@
 	let formError = $state<string | null>(null);
 	let submitting = $state(false);
 	let signingOut = $state(false);
-	let form = $state<AccountInput>({
-		name: '',
-		type: 'cash',
-		currency: 'PEN',
-		openingBalance: '0.00'
-	});
+	let editingId = $state<number | null>(null);
+	let editingForm = $state<AccountInput>(createEmptyForm());
+	let editingError = $state<string | null>(null);
+	let mutatingId = $state<number | null>(null);
+	let mutationErrorId = $state<number | null>(null);
+	let mutationError = $state<string | null>(null);
+	let form = $state<AccountInput>(createEmptyForm());
 
 	let activeAccounts = $derived(accounts.filter((account) => !account.is_archived));
 	let archivedAccounts = $derived(accounts.filter((account) => account.is_archived));
@@ -58,17 +65,102 @@
 			formError = result.error;
 		} else if (result.data) {
 			accounts = [...accounts, result.data].sort(compareAccounts);
-			resetForm();
+			form = createEmptyForm();
 		}
 
 		submitting = false;
 	}
 
-	function resetForm() {
-		form.name = '';
-		form.type = 'cash';
-		form.currency = 'PEN';
-		form.openingBalance = '0.00';
+	function startEditing(account: Account) {
+		clearMutationError();
+		editingId = account.id;
+		editingError = null;
+		editingForm.name = account.name;
+		editingForm.type = account.type;
+		editingForm.currency = account.currency;
+		editingForm.openingBalance = account.opening_balance;
+	}
+
+	function cancelEditing() {
+		editingId = null;
+		editingError = null;
+	}
+
+	async function handleUpdate(event: SubmitEvent, accountId: number) {
+		event.preventDefault();
+		if (mutatingId !== null) return;
+
+		mutatingId = accountId;
+		editingError = null;
+		clearMutationError();
+
+		const result = await updateAccount(accountId, editingForm);
+		if (result.error) {
+			editingError = result.error;
+		} else if (result.data) {
+			replaceAccount(result.data);
+			editingId = null;
+		}
+
+		mutatingId = null;
+	}
+
+	async function handleArchive(account: Account) {
+		if (mutatingId !== null) return;
+
+		mutatingId = account.id;
+		clearMutationError();
+		const result = await setAccountArchived(account.id, !account.is_archived);
+		if (result.error) {
+			setMutationError(account.id, result.error);
+		} else if (result.data) {
+			replaceAccount(result.data);
+		}
+
+		mutatingId = null;
+	}
+
+	async function handleDelete(account: Account) {
+		if (mutatingId !== null || !window.confirm(`¿Eliminar permanentemente la cuenta «${account.name}»?`)) {
+			return;
+		}
+
+		mutatingId = account.id;
+		clearMutationError();
+		const result = await deleteAccount(account.id);
+		if (result.error) {
+			setMutationError(account.id, result.error);
+		} else {
+			accounts = accounts.filter((item) => item.id !== account.id);
+			if (editingId === account.id) editingId = null;
+		}
+
+		mutatingId = null;
+	}
+
+	function replaceAccount(updatedAccount: Account) {
+		accounts = accounts.map((account) =>
+			account.id === updatedAccount.id ? updatedAccount : account
+		).sort(compareAccounts);
+	}
+
+	function setMutationError(accountId: number, error: string) {
+		mutationErrorId = accountId;
+		mutationError = error;
+	}
+
+	function clearMutationError() {
+		mutationErrorId = null;
+		mutationError = null;
+	}
+
+	function createEmptyForm(): AccountInput {
+		return {
+			name: '',
+			type: 'cash',
+			currency: 'PEN',
+			openingBalance: '0.00'
+		};
 	}
 
 	function compareAccounts(left: Account, right: Account) {
@@ -85,6 +177,10 @@
 		form.currency = (event.currentTarget as HTMLSelectElement).value as Currency;
 	}
 
+	function handleEditingCurrencyChange(event: Event) {
+		editingForm.currency = (event.currentTarget as HTMLSelectElement).value as Currency;
+	}
+
 	async function handleSignOut() {
 		signingOut = true;
 		const error = await auth.signOut();
@@ -98,6 +194,99 @@
 		loadError = error;
 	}
 </script>
+
+{#snippet accountCard(account: Account)}
+	<li
+		class="account-card"
+		class:account-card-editing={editingId === account.id}
+		class:is-archived={account.is_archived}
+	>
+		{#if editingId === account.id}
+			<form class="account-edit-form" onsubmit={(event) => handleUpdate(event, account.id)}>
+				<div class="account-edit-heading">
+					<strong>Editar cuenta</strong>
+					<span>{account.name}</span>
+				</div>
+
+				<div class="form-field">
+					<label for={`edit-name-${account.id}`}>Nombre</label>
+					<input id={`edit-name-${account.id}`} bind:value={editingForm.name} autocomplete="off" />
+				</div>
+
+				<div class="form-grid">
+					<div class="form-field">
+						<label for={`edit-type-${account.id}`}>Tipo</label>
+						<select id={`edit-type-${account.id}`} bind:value={editingForm.type}>
+							{#each accountTypes as type}
+								<option value={type}>{type === 'cash' ? 'Efectivo' : 'Banco'}</option>
+							{/each}
+						</select>
+					</div>
+
+					<div class="form-field">
+						<label for={`edit-currency-${account.id}`}>Moneda</label>
+						<select
+							id={`edit-currency-${account.id}`}
+							value={editingForm.currency}
+							onchange={handleEditingCurrencyChange}
+						>
+							{#each currencies as currency}
+								<option value={currency}>{currency}</option>
+							{/each}
+						</select>
+					</div>
+				</div>
+
+				<div class="form-field">
+					<label for={`edit-balance-${account.id}`}>Saldo inicial</label>
+					<input
+						id={`edit-balance-${account.id}`}
+						bind:value={editingForm.openingBalance}
+						inputmode="decimal"
+						autocomplete="off"
+					/>
+				</div>
+
+				{#if editingError}
+					<p class="inline-error" role="alert">{editingError}</p>
+				{/if}
+
+				<div class="account-actions">
+					<button class="primary-button compact-button" type="submit" disabled={mutatingId !== null}>
+						{mutatingId === account.id ? 'Guardando…' : 'Guardar cambios'}
+					</button>
+					<button class="secondary-button compact-button" type="button" onclick={cancelEditing} disabled={mutatingId !== null}>
+						Cancelar
+					</button>
+				</div>
+			</form>
+		{:else}
+			<div class="account-card-content">
+				<div>
+					<strong>{account.name}</strong>
+					<span class="account-type">{account.type === 'cash' ? 'Efectivo' : 'Banco'}</span>
+				</div>
+				<span class="account-balance">{account.currency} {formatBalance(account.opening_balance)}</span>
+			</div>
+
+			<div class="account-actions">
+				<button class="secondary-button compact-button" type="button" onclick={() => startEditing(account)} disabled={mutatingId !== null}>
+					Editar
+				</button>
+				<button class="secondary-button compact-button" type="button" onclick={() => void handleArchive(account)} disabled={mutatingId !== null}>
+					{account.is_archived ? 'Reactivar' : 'Archivar'}
+				</button>
+				<button class="danger-button compact-button" type="button" onclick={() => void handleDelete(account)} disabled={mutatingId !== null}>
+					Eliminar
+				</button>
+			</div>
+
+			{#if mutationErrorId === account.id && mutationError}
+				<p class="inline-error" role="alert">{mutationError}</p>
+			{/if}
+		{/if}
+	</li>
+{/snippet}
 
 <svelte:head>
 	<title>Cuentas | CashPT</title>
@@ -159,8 +348,8 @@
 						bind:value={form.openingBalance}
 						inputmode="decimal"
 						placeholder="0.00"
-					autocomplete="off"
-				/>
+						autocomplete="off"
+					/>
 				</div>
 
 				{#if formError}
@@ -203,13 +392,7 @@
 						{:else}
 							<ul class="account-list">
 								{#each activeAccounts as account (account.id)}
-									<li class="account-card">
-										<div>
-											<strong>{account.name}</strong>
-											<span class="account-type">{account.type === 'cash' ? 'Efectivo' : 'Banco'}</span>
-										</div>
-										<span class="account-balance">{account.currency} {formatBalance(account.opening_balance)}</span>
-									</li>
+									{@render accountCard(account)}
 								{/each}
 							</ul>
 						{/if}
@@ -226,13 +409,7 @@
 						{:else}
 							<ul class="account-list">
 								{#each archivedAccounts as account (account.id)}
-									<li class="account-card is-archived">
-										<div>
-											<strong>{account.name}</strong>
-											<span class="account-type">{account.type === 'cash' ? 'Efectivo' : 'Banco'}</span>
-										</div>
-										<span class="account-balance">{account.currency} {formatBalance(account.opening_balance)}</span>
-									</li>
+									{@render accountCard(account)}
 								{/each}
 							</ul>
 						{/if}

@@ -164,6 +164,21 @@ select {
 	background: #26364b;
 }
 
+.danger-button {
+	min-height: 2.75rem;
+	padding: 0.65rem 1rem;
+	border: 1px solid #b45353;
+	border-radius: 0.5rem;
+	color: #fecaca;
+	background: transparent;
+	font-weight: 700;
+	transition: background-color 120ms ease;
+}
+
+.danger-button:hover:not(:disabled) {
+	background: rgb(127 29 29 / 35%);
+}
+
 .error-message {
 	margin: 0;
 	padding: 0.75rem;
@@ -302,14 +317,62 @@ select {
 }
 
 .account-card {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 1rem;
+	display: grid;
+	gap: 0.75rem;
 	padding: 1rem;
 	border: 1px solid #33465f;
 	border-radius: 0.75rem;
 	background: #182231;
+}
+
+.account-card-content {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1rem;
+}
+
+.account-card-editing {
+	border-color: #52647b;
+}
+
+.account-edit-form {
+	gap: 1rem;
+}
+
+.account-edit-heading {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 1rem;
+}
+
+.account-edit-heading strong {
+	color: #f8fafc;
+}
+
+.account-edit-heading span {
+	color: #9eacc0;
+	font-size: 0.85rem;
+}
+
+.account-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+}
+
+.compact-button {
+	min-height: 2.4rem;
+	padding: 0.5rem 0.75rem;
+	font-size: 0.85rem;
+}
+
+.inline-error {
+	margin: 0;
+	color: #fecaca;
+	font-size: 0.9rem;
+	line-height: 1.45;
 }
 
 .account-card strong,
@@ -391,9 +454,22 @@ select {
 		grid-template-columns: 1fr;
 	}
 
-	.account-card {
+	.account-card-content {
 		align-items: flex-start;
 		flex-direction: column;
+	}
+
+	.account-edit-heading {
+		align-items: flex-start;
+		flex-direction: column;
+	}
+
+	.account-actions {
+		width: 100%;
+	}
+
+	.account-actions button {
+		flex: 1;
 	}
 
 	.account-balance {

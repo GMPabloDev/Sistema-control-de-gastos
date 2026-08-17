@@ -47,6 +47,66 @@ export async function createAccount(input: AccountInput): Promise<AccountService
 	return { data: data as Account, error: null };
 }
 
+export async function updateAccount(
+	accountId: number,
+	input: AccountInput
+): Promise<AccountServiceResult<Account>> {
+	const validationError = validateAccountInput(input);
+	if (validationError) return { data: null, error: validationError };
+
+	const { data, error } = await supabase
+		.from('accounts')
+		.update({
+			name: input.name.trim(),
+			type: input.type,
+			currency: input.currency,
+			opening_balance: normalizeOpeningBalance(input.openingBalance)
+		})
+		.eq('id', accountId)
+		.select(accountSelect)
+		.single();
+
+	if (error) {
+		return { data: null, error: 'No se pudo actualizar la cuenta. Intentá nuevamente.' };
+	}
+
+	return { data: data as Account, error: null };
+}
+
+export async function setAccountArchived(
+	accountId: number,
+	isArchived: boolean
+): Promise<AccountServiceResult<Account>> {
+	const { data, error } = await supabase
+		.from('accounts')
+		.update({ is_archived: isArchived })
+		.eq('id', accountId)
+		.select(accountSelect)
+		.single();
+
+	if (error) {
+		const action = isArchived ? 'archivar' : 'reactivar';
+		return { data: null, error: `No se pudo ${action} la cuenta. Intentá nuevamente.` };
+	}
+
+	return { data: data as Account, error: null };
+}
+
+export async function deleteAccount(accountId: number): Promise<AccountServiceResult<null>> {
+	const { data, error } = await supabase
+		.from('accounts')
+		.delete()
+		.eq('id', accountId)
+		.select('id')
+		.single();
+
+	if (error || !data) {
+		return { data: null, error: 'No se pudo eliminar la cuenta. Intentá nuevamente.' };
+	}
+
+	return { data: null, error: null };
+}
+
 function validateAccountInput(input: AccountInput): string | null {
 	if (!input.name.trim()) return 'Ingresá un nombre para la cuenta.';
 	if (!accountTypes.includes(input.type)) return 'Seleccioná un tipo de cuenta válido.';
