@@ -1,6 +1,7 @@
 # SPEC 02 — Gestión básica de cuentas con saldo
 
 > **Status:** Implementado
+> **Amended by:** SPEC 03 (el saldo pasa a derivarse de movimientos y las cuentas con historial protegen su base financiera)
 > **Depends on:** SPEC 01
 > **Date:** 2026-08-17
 > **Objective:** Permitir que el usuario autenticado administre cuentas `cash` y `bank` en PEN o USD con un saldo inicial persistente y aislado mediante RLS.
