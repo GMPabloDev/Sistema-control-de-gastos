@@ -29,6 +29,8 @@
 	let mutatingId = $state<number | null>(null);
 	let mutationErrorId = $state<number | null>(null);
 	let mutationError = $state<string | null>(null);
+	let deleteDialog = $state<HTMLDialogElement | null>(null);
+	let accountPendingDelete = $state<Account | null>(null);
 	let form = $state<AccountInput>(createEmptyForm());
 
 	let activeAccounts = $derived(accounts.filter((account) => !account.is_archived));
@@ -120,11 +122,30 @@
 		mutatingId = null;
 	}
 
-	async function handleDelete(account: Account) {
-		if (mutatingId !== null || !window.confirm(`¿Eliminar permanentemente la cuenta «${account.name}»?`)) {
-			return;
-		}
+	function openDeleteDialog(account: Account) {
+		if (mutatingId !== null || deleteDialog?.open) return;
 
+		accountPendingDelete = account;
+		deleteDialog?.showModal();
+	}
+
+	function closeDeleteDialog() {
+		deleteDialog?.close();
+	}
+
+	function handleDeleteDialogClose() {
+		accountPendingDelete = null;
+	}
+
+	function handleDeleteDialogClick(event: MouseEvent) {
+		if (event.target === event.currentTarget) closeDeleteDialog();
+	}
+
+	async function confirmDelete() {
+		const account = accountPendingDelete;
+		if (!account || mutatingId !== null) return;
+
+		closeDeleteDialog();
 		mutatingId = account.id;
 		clearMutationError();
 		const result = await deleteAccount(account.id);
@@ -276,7 +297,7 @@
 				<button class="secondary-button compact-button" type="button" onclick={() => void handleArchive(account)} disabled={mutatingId !== null}>
 					{account.is_archived ? 'Reactivar' : 'Archivar'}
 				</button>
-				<button class="danger-button compact-button" type="button" onclick={() => void handleDelete(account)} disabled={mutatingId !== null}>
+				<button class="danger-button compact-button" type="button" onclick={() => openDeleteDialog(account)} disabled={mutatingId !== null}>
 					Eliminar
 				</button>
 			</div>
@@ -287,6 +308,32 @@
 		{/if}
 	</li>
 {/snippet}
+
+<dialog
+	bind:this={deleteDialog}
+	class="delete-dialog"
+	aria-labelledby="delete-dialog-title"
+	aria-describedby="delete-dialog-description"
+	onclick={handleDeleteDialogClick}
+	onclose={handleDeleteDialogClose}
+>
+	<form method="dialog" class="delete-dialog-content">
+		<div>
+			<p class="eyebrow">Confirmar eliminación</p>
+			<h2 id="delete-dialog-title">¿Eliminar esta cuenta?</h2>
+			<p id="delete-dialog-description" class="muted-text">
+				La cuenta <strong>{accountPendingDelete?.name}</strong> se eliminará permanentemente.
+			</p>
+		</div>
+
+		<div class="delete-dialog-actions">
+			<button class="secondary-button" value="cancel">Cancelar</button>
+			<button class="danger-button" type="button" onclick={() => void confirmDelete()} disabled={mutatingId !== null}>
+				{mutatingId === accountPendingDelete?.id ? 'Eliminando…' : 'Eliminar cuenta'}
+			</button>
+		</div>
+	</form>
+</dialog>
 
 <svelte:head>
 	<title>Cuentas | CashPT</title>

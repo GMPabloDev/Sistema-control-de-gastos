@@ -375,6 +375,52 @@ select {
 	line-height: 1.45;
 }
 
+.delete-dialog {
+	position: fixed;
+	top: 50%;
+	left: 50%;
+	width: min(calc(100% - 2rem), 30rem);
+	max-height: calc(100vh - 2rem);
+	margin: 0;
+	padding: 0;
+	transform: translate(-50%, -50%);
+	overflow: auto;
+	border: 1px solid #52647b;
+	border-radius: 1rem;
+	color: #e8edf5;
+	background: #141b26;
+	box-shadow: 0 1.5rem 4rem rgb(0 0 0 / 45%);
+}
+
+.delete-dialog::backdrop {
+	background: rgb(4 8 14 / 72%);
+}
+
+.delete-dialog-content {
+	gap: 1.5rem;
+	padding: 1.5rem;
+}
+
+.delete-dialog-content h2 {
+	margin: 0;
+	color: #f8fafc;
+	font-size: 1.35rem;
+}
+
+.delete-dialog-content .muted-text {
+	margin-bottom: 0;
+}
+
+.delete-dialog-content strong {
+	color: #f8fafc;
+}
+
+.delete-dialog-actions {
+	display: flex;
+	justify-content: flex-end;
+	gap: 0.75rem;
+}
+
 .account-card strong,
 .account-type {
 	display: block;
