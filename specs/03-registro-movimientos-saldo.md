@@ -1,6 +1,6 @@
 # SPEC 03 — Registro de movimientos y saldo vigente
 
-> **Status:** Aprobado
+> **Status:** Implementado
 > **Depends on:** SPEC 02
 > **Supersedes:** SPEC 02 (saldo y mutabilidad financiera de las cuentas: saldo igual a `opening_balance` y base editable → saldo derivado de movimientos y base protegida cuando existe historial)
 > **Date:** 2026-08-17
