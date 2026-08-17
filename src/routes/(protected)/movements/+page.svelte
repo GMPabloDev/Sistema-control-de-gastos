@@ -1,0 +1,445 @@
+<script lang="ts">
+	import { onMount } from 'svelte';
+	import { listAccounts } from '$lib/accounts/account-service';
+	import type { Account } from '$lib/accounts/types';
+	import {
+		createMovement,
+		deleteMovement,
+		listMovements,
+		updateMovement
+	} from '$lib/movements/movement-service';
+	import {
+		movementTypes,
+		type Movement,
+		type MovementInput,
+		type MovementType
+	} from '$lib/movements/types';
+
+	const todayIso = getTodayIso();
+
+	let accounts = $state<Account[]>([]);
+	let movements = $state<Movement[]>([]);
+	let loading = $state(true);
+	let loadError = $state<string | null>(null);
+	let formError = $state<string | null>(null);
+	let submitting = $state(false);
+	let editingId = $state<number | null>(null);
+	let editingForm = $state<MovementInput>(createEmptyForm());
+	let editingError = $state<string | null>(null);
+	let mutatingId = $state<number | null>(null);
+	let mutationErrorId = $state<number | null>(null);
+	let mutationError = $state<string | null>(null);
+	let deleteDialog = $state<HTMLDialogElement | null>(null);
+	let movementPendingDelete = $state<Movement | null>(null);
+	let form = $state<MovementInput>(createEmptyForm());
+
+	let activeAccounts = $derived(accounts.filter((account) => !account.is_archived));
+
+	onMount(() => {
+		void loadData();
+	});
+
+	async function loadData() {
+		loading = true;
+		loadError = null;
+
+		const [movementResult, accountResult] = await Promise.all([listMovements(), listAccounts()]);
+		if (movementResult.error || accountResult.error) {
+			loadError = movementResult.error ?? accountResult.error;
+			movements = [];
+			accounts = [];
+		} else {
+			movements = movementResult.data ?? [];
+			accounts = accountResult.data ?? [];
+		}
+
+		loading = false;
+	}
+
+	async function handleCreate(event: SubmitEvent) {
+		event.preventDefault();
+		if (submitting || mutatingId !== null) return;
+
+		submitting = true;
+		formError = null;
+
+		const result = await createMovement(form);
+		if (result.error) {
+			formError = result.error;
+		} else if (result.data) {
+			movements = [result.data, ...movements].sort(compareMovements);
+			form = createEmptyForm();
+		}
+
+		submitting = false;
+	}
+
+	function startEditing(movement: Movement) {
+		clearMutationError();
+		editingId = movement.id;
+		editingError = null;
+		editingForm.accountId = movement.account_id;
+		editingForm.type = movement.type;
+		editingForm.amount = movement.amount;
+		editingForm.occurredOn = movement.occurred_on;
+		editingForm.description = movement.description ?? '';
+	}
+
+	function cancelEditing() {
+		editingId = null;
+		editingError = null;
+	}
+
+	async function handleUpdate(event: SubmitEvent, movementId: number) {
+		event.preventDefault();
+		if (mutatingId !== null) return;
+
+		mutatingId = movementId;
+		editingError = null;
+		clearMutationError();
+
+		const result = await updateMovement(movementId, editingForm);
+		if (result.error) {
+			editingError = result.error;
+		} else if (result.data) {
+			replaceMovement(result.data);
+			editingId = null;
+		}
+
+		mutatingId = null;
+	}
+
+	function openDeleteDialog(movement: Movement) {
+		if (mutatingId !== null || deleteDialog?.open) return;
+
+		movementPendingDelete = movement;
+		deleteDialog?.showModal();
+	}
+
+	function closeDeleteDialog() {
+		deleteDialog?.close();
+	}
+
+	function handleDeleteDialogClose() {
+		movementPendingDelete = null;
+	}
+
+	function handleDeleteDialogClick(event: MouseEvent) {
+		if (event.target === event.currentTarget) closeDeleteDialog();
+	}
+
+	async function confirmDelete() {
+		const movement = movementPendingDelete;
+		if (!movement || mutatingId !== null) return;
+
+		closeDeleteDialog();
+		mutatingId = movement.id;
+		clearMutationError();
+		const result = await deleteMovement(movement.id);
+		if (result.error) {
+			setMutationError(movement.id, result.error);
+		} else {
+			movements = movements.filter((item) => item.id !== movement.id);
+			if (editingId === movement.id) editingId = null;
+		}
+
+		mutatingId = null;
+	}
+
+	function replaceMovement(updatedMovement: Movement) {
+		movements = movements.map((movement) =>
+			movement.id === updatedMovement.id ? updatedMovement : movement
+		).sort(compareMovements);
+	}
+
+	function setMutationError(movementId: number, error: string) {
+		mutationErrorId = movementId;
+		mutationError = error;
+	}
+
+	function clearMutationError() {
+		mutationErrorId = null;
+		mutationError = null;
+	}
+
+	function createEmptyForm(): MovementInput {
+		return {
+			accountId: 0,
+			type: 'expense',
+			amount: '',
+			occurredOn: todayIso,
+			description: ''
+		};
+	}
+
+	function compareMovements(left: Movement, right: Movement) {
+		const dateComparison = right.occurred_on.localeCompare(left.occurred_on);
+		return dateComparison !== 0 ? dateComparison : right.id - left.id;
+	}
+
+	function getAccount(accountId: number) {
+		return accounts.find((account) => account.id === accountId);
+	}
+
+	function getAccountLabel(accountId: number) {
+		return getAccount(accountId)?.name ?? 'Cuenta no disponible';
+	}
+
+	function getAccountCurrency(accountId: number) {
+		return getAccount(accountId)?.currency ?? '';
+	}
+
+	function getSelectableAccounts(movement: Movement | null = null) {
+		if (!movement || !movement.account_id || !getAccount(movement.account_id)?.is_archived) {
+			return activeAccounts;
+		}
+
+		return [...activeAccounts, getAccount(movement.account_id)!];
+	}
+
+	function handleCreateAccountChange(event: Event) {
+		form.accountId = Number((event.currentTarget as HTMLSelectElement).value);
+	}
+
+	function handleEditingAccountChange(event: Event) {
+		editingForm.accountId = Number((event.currentTarget as HTMLSelectElement).value);
+	}
+
+	function handleCreateTypeChange(event: Event) {
+		form.type = (event.currentTarget as HTMLSelectElement).value as MovementType;
+	}
+
+	function handleEditingTypeChange(event: Event) {
+		editingForm.type = (event.currentTarget as HTMLSelectElement).value as MovementType;
+	}
+
+	function formatAmount(value: string) {
+		const [whole, decimals = ''] = value.split('.');
+		return `${whole}.${decimals.padEnd(2, '0')}`;
+	}
+
+	function formatMovementAmount(movement: Movement) {
+		const sign = movement.type === 'income' ? '+' : '−';
+		return `${sign} ${getAccountCurrency(movement.account_id)} ${formatAmount(movement.amount)}`;
+	}
+
+	function getTodayIso() {
+		const today = new Date();
+		const year = today.getFullYear();
+		const month = String(today.getMonth() + 1).padStart(2, '0');
+		const day = String(today.getDate()).padStart(2, '0');
+		return `${year}-${month}-${day}`;
+	}
+</script>
+
+<svelte:head>
+	<title>Movimientos | CashPT</title>
+</svelte:head>
+
+<main class="movements-page">
+	<header class="page-heading">
+		<div>
+			<p class="eyebrow">Registro financiero</p>
+			<h1>Movimientos</h1>
+			<p class="muted-text">Registrá ingresos y gastos para mantener actualizado el saldo de tus cuentas.</p>
+		</div>
+	</header>
+
+	<div class="movements-content">
+		<section class="accounts-panel" aria-labelledby="create-movement-title">
+			<div class="section-heading">
+				<h2 id="create-movement-title">Nuevo movimiento</h2>
+				<p class="muted-text">Solo podés usar cuentas activas y fechas de hoy o anteriores.</p>
+			</div>
+
+			<form class="movement-form" onsubmit={handleCreate}>
+				<div class="form-field">
+					<label for="movement-account">Cuenta</label>
+					<select
+						id="movement-account"
+						value={form.accountId || ''}
+						onchange={handleCreateAccountChange}
+						disabled={activeAccounts.length === 0 || submitting || mutatingId !== null}
+					>
+						<option value="">Seleccioná una cuenta</option>
+						{#each activeAccounts as account (account.id)}
+							<option value={account.id}>{account.name} · {account.currency}</option>
+						{/each}
+					</select>
+				</div>
+
+				<div class="form-grid">
+					<div class="form-field">
+						<label for="movement-type">Tipo</label>
+						<select id="movement-type" value={form.type} onchange={handleCreateTypeChange} disabled={submitting || mutatingId !== null}>
+							{#each movementTypes as type}
+								<option value={type}>{type === 'income' ? 'Ingreso' : 'Gasto'}</option>
+							{/each}
+						</select>
+					</div>
+
+					<div class="form-field">
+						<label for="movement-amount">Importe</label>
+						<input id="movement-amount" bind:value={form.amount} inputmode="decimal" placeholder="0.00" autocomplete="off" disabled={submitting || mutatingId !== null} />
+					</div>
+				</div>
+
+				<div class="form-field">
+					<label for="movement-date">Fecha</label>
+					<input id="movement-date" type="date" bind:value={form.occurredOn} max={todayIso} disabled={submitting || mutatingId !== null} />
+				</div>
+
+				<div class="form-field">
+					<label for="movement-description">Descripción <span class="optional-label">(opcional)</span></label>
+					<textarea id="movement-description" bind:value={form.description} rows="3" disabled={submitting || mutatingId !== null}></textarea>
+				</div>
+
+				{#if activeAccounts.length === 0}
+					<p class="inline-error" role="alert">Necesitás una cuenta activa para registrar movimientos.</p>
+				{/if}
+				{#if formError}
+					<p class="error-message" role="alert">{formError}</p>
+				{/if}
+
+				<div class="form-actions">
+					<button class="primary-button" type="submit" disabled={submitting || mutatingId !== null || activeAccounts.length === 0}>
+						{submitting ? 'Guardando…' : 'Registrar movimiento'}
+					</button>
+				</div>
+			</form>
+		</section>
+
+		<section class="accounts-panel" aria-labelledby="movements-list-title">
+			<div class="section-heading">
+				<h2 id="movements-list-title">Historial</h2>
+				<p class="muted-text">Los movimientos más recientes aparecen primero.</p>
+			</div>
+
+			{#if loading}
+				<p class="page-state" aria-live="polite">Cargando movimientos…</p>
+			{:else if loadError}
+				<div class="state-block">
+					<p class="error-message" role="alert">{loadError}</p>
+					<button class="secondary-button" type="button" onclick={() => void loadData()}>Reintentar</button>
+				</div>
+			{:else if movements.length === 0}
+				<p class="empty-state">Todavía no tenés movimientos registrados.</p>
+			{:else}
+				<ul class="movement-list">
+					{#each movements as movement (movement.id)}
+						<li class="movement-card" class:movement-card-editing={editingId === movement.id}>
+							{#if editingId === movement.id}
+								<form class="movement-edit-form" onsubmit={(event) => handleUpdate(event, movement.id)}>
+									<div class="form-grid">
+										<div class="form-field">
+											<label for={`edit-movement-account-${movement.id}`}>Cuenta</label>
+											<select
+												id={`edit-movement-account-${movement.id}`}
+												value={editingForm.accountId}
+												onchange={handleEditingAccountChange}
+												disabled={mutatingId !== null}
+											>
+												{#each getSelectableAccounts(movement) as account (account.id)}
+													<option value={account.id}>{account.name} · {account.currency}{account.is_archived ? ' · Archivada' : ''}</option>
+												{/each}
+											</select>
+										</div>
+
+										<div class="form-field">
+											<label for={`edit-movement-type-${movement.id}`}>Tipo</label>
+											<select id={`edit-movement-type-${movement.id}`} value={editingForm.type} onchange={handleEditingTypeChange} disabled={mutatingId !== null}>
+												{#each movementTypes as type}
+													<option value={type}>{type === 'income' ? 'Ingreso' : 'Gasto'}</option>
+												{/each}
+											</select>
+										</div>
+									</div>
+
+									<div class="form-grid">
+										<div class="form-field">
+											<label for={`edit-movement-amount-${movement.id}`}>Importe</label>
+											<input id={`edit-movement-amount-${movement.id}`} bind:value={editingForm.amount} inputmode="decimal" autocomplete="off" disabled={mutatingId !== null} />
+										</div>
+
+										<div class="form-field">
+											<label for={`edit-movement-date-${movement.id}`}>Fecha</label>
+											<input id={`edit-movement-date-${movement.id}`} type="date" bind:value={editingForm.occurredOn} max={todayIso} disabled={mutatingId !== null} />
+										</div>
+									</div>
+
+									<div class="form-field">
+										<label for={`edit-movement-description-${movement.id}`}>Descripción <span class="optional-label">(opcional)</span></label>
+										<textarea id={`edit-movement-description-${movement.id}`} bind:value={editingForm.description} rows="3" disabled={mutatingId !== null}></textarea>
+									</div>
+
+									{#if editingError}
+										<p class="inline-error" role="alert">{editingError}</p>
+									{/if}
+
+									<div class="account-actions">
+										<button class="primary-button compact-button" type="submit" disabled={mutatingId !== null}>
+											{mutatingId === movement.id ? 'Guardando…' : 'Guardar cambios'}
+										</button>
+										<button class="secondary-button compact-button" type="button" onclick={cancelEditing} disabled={mutatingId !== null}>Cancelar</button>
+									</div>
+								</form>
+							{:else}
+								<div class="movement-card-header">
+									<div>
+										<strong>{movement.type === 'income' ? 'Ingreso' : 'Gasto'}</strong>
+										<span class="movement-account">{getAccountLabel(movement.account_id)}</span>
+									</div>
+									<span class:movement-income={movement.type === 'income'} class:movement-expense={movement.type === 'expense'} class="movement-amount">
+										{formatMovementAmount(movement)}
+									</span>
+								</div>
+
+								<div class="movement-meta">
+									<span>{movement.occurred_on}</span>
+									{#if movement.description}
+										<span>{movement.description}</span>
+									{/if}
+								</div>
+
+								<div class="account-actions">
+									<button class="secondary-button compact-button" type="button" onclick={() => startEditing(movement)} disabled={mutatingId !== null}>Editar</button>
+									<button class="danger-button compact-button" type="button" onclick={() => openDeleteDialog(movement)} disabled={mutatingId !== null}>Eliminar</button>
+								</div>
+
+								{#if mutationErrorId === movement.id && mutationError}
+									<p class="inline-error" role="alert">{mutationError}</p>
+								{/if}
+							{/if}
+						</li>
+					{/each}
+				</ul>
+			{/if}
+		</section>
+	</div>
+</main>
+
+<dialog
+	bind:this={deleteDialog}
+	class="delete-dialog"
+	aria-labelledby="delete-movement-dialog-title"
+	aria-describedby="delete-movement-dialog-description"
+	onclick={handleDeleteDialogClick}
+	onclose={handleDeleteDialogClose}
+>
+	<form method="dialog" class="delete-dialog-content">
+		<div>
+			<p class="eyebrow">Confirmar eliminación</p>
+			<h2 id="delete-movement-dialog-title">¿Eliminar este movimiento?</h2>
+			<p id="delete-movement-dialog-description" class="muted-text">
+				El movimiento de <strong>{movementPendingDelete ? formatMovementAmount(movementPendingDelete) : ''}</strong> se eliminará permanentemente.
+			</p>
+		</div>
+
+		<div class="delete-dialog-actions">
+			<button class="secondary-button" value="cancel">Cancelar</button>
+			<button class="danger-button" type="button" onclick={() => void confirmDelete()} disabled={mutatingId !== null}>
+				{mutatingId === movementPendingDelete?.id ? 'Eliminando…' : 'Eliminar movimiento'}
+			</button>
+		</div>
+	</form>
+</dialog>

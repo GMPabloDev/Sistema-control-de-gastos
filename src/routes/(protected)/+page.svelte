@@ -1,7 +1,5 @@
 <script lang="ts">
-	import { goto } from '$app/navigation';
 	import { onMount } from 'svelte';
-	import { auth } from '$lib/auth/auth.svelte';
 	import {
 		createAccount,
 		deleteAccount,
@@ -22,7 +20,6 @@
 	let loadError = $state<string | null>(null);
 	let formError = $state<string | null>(null);
 	let submitting = $state(false);
-	let signingOut = $state(false);
 	let editingId = $state<number | null>(null);
 	let editingForm = $state<AccountInput>(createEmptyForm());
 	let editingError = $state<string | null>(null);
@@ -201,19 +198,6 @@
 	function handleEditingCurrencyChange(event: Event) {
 		editingForm.currency = (event.currentTarget as HTMLSelectElement).value as Currency;
 	}
-
-	async function handleSignOut() {
-		signingOut = true;
-		const error = await auth.signOut();
-
-		if (!error) {
-			await goto('/login', { replaceState: true });
-			return;
-		}
-
-		signingOut = false;
-		loadError = error;
-	}
 </script>
 
 {#snippet accountCard(account: Account)}
@@ -349,21 +333,6 @@
 </svelte:head>
 
 <main class="accounts-page">
-	<header class="accounts-header">
-		<div>
-			<p class="eyebrow">CashPT</p>
-			<h1>Mis cuentas</h1>
-			<p class="muted-text">Administrá tus fondos y consultá el saldo vigente de cada cuenta.</p>
-		</div>
-
-		<div class="account-row">
-			<span class="user-email">{auth.state.user?.email}</span>
-			<button class="secondary-button" type="button" disabled={signingOut} onclick={handleSignOut}>
-				{signingOut ? 'Cerrando sesión…' : 'Cerrar sesión'}
-			</button>
-		</div>
-	</header>
-
 	<div class="accounts-content">
 		<section class="accounts-panel" aria-labelledby="create-account-title">
 			<div class="section-heading">

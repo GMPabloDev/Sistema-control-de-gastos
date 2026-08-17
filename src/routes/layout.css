@@ -22,7 +22,8 @@ body {
 
 button,
 input,
-select {
+select,
+textarea {
 	font: inherit;
 }
 
@@ -32,14 +33,16 @@ button {
 
 button:disabled,
 input:disabled,
-select:disabled {
+select:disabled,
+textarea:disabled {
 	cursor: not-allowed;
 	opacity: 0.65;
 }
 
 button:focus-visible,
 input:focus-visible,
-select:focus-visible {
+select:focus-visible,
+textarea:focus-visible {
 	outline: 3px solid #7dd3fc;
 	outline-offset: 2px;
 }
@@ -124,7 +127,8 @@ input::placeholder {
 	color: #8391a3;
 }
 
-select {
+select,
+textarea {
 	box-sizing: border-box;
 	width: 100%;
 	min-height: 2.75rem;
@@ -133,6 +137,10 @@ select {
 	border-radius: 0.5rem;
 	color: #f8fafc;
 	background: #182231;
+}
+
+textarea {
+	resize: vertical;
 }
 
 .primary-button,
@@ -462,6 +470,154 @@ select {
 	gap: 1rem;
 }
 
+.app-layout {
+	min-height: 100vh;
+}
+
+.app-header {
+	display: flex;
+	align-items: center;
+	gap: 1.5rem;
+	width: min(calc(100% - 3rem), 72rem);
+	margin: 0 auto;
+	padding: 1.25rem 0;
+	border-bottom: 1px solid #2b3a4f;
+}
+
+.app-brand {
+	color: #7dd3fc;
+	font-size: 1.1rem;
+	font-weight: 800;
+	text-decoration: none;
+}
+
+.app-nav {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.35rem;
+}
+
+.app-nav a {
+	padding: 0.5rem 0.7rem;
+	border-radius: 0.4rem;
+	color: #a8b4c5;
+	font-size: 0.9rem;
+	font-weight: 700;
+	text-decoration: none;
+}
+
+.app-nav a:hover,
+.app-nav a[aria-current='page'] {
+	color: #f8fafc;
+	background: #26364b;
+}
+
+.app-header-actions {
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 0.75rem;
+	margin-left: auto;
+}
+
+.app-header-error {
+	width: min(calc(100% - 3rem), 72rem);
+	margin: 1rem auto 0;
+}
+
+.movements-page {
+	width: min(100%, 72rem);
+	margin: 0 auto;
+	padding: 2rem 1.5rem 3rem;
+}
+
+.page-heading {
+	margin-bottom: 2rem;
+}
+
+.movements-content {
+	display: grid;
+	grid-template-columns: minmax(16rem, 20rem) minmax(0, 1fr);
+	align-items: start;
+	gap: 1.5rem;
+}
+
+.movement-form,
+.movement-edit-form {
+	gap: 1rem;
+}
+
+.optional-label {
+	color: #9eacc0;
+	font-size: 0.8rem;
+	font-weight: 400;
+}
+
+.movement-list {
+	display: grid;
+	gap: 0.75rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.movement-card {
+	display: grid;
+	gap: 0.75rem;
+	padding: 1rem;
+	border: 1px solid #33465f;
+	border-radius: 0.75rem;
+	background: #182231;
+}
+
+.movement-card-editing {
+	border-color: #52647b;
+}
+
+.movement-card-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1rem;
+}
+
+.movement-card-header strong {
+	display: block;
+	color: #f8fafc;
+}
+
+.movement-account,
+.movement-meta {
+	color: #9eacc0;
+	font-size: 0.85rem;
+}
+
+.movement-account {
+	display: block;
+	margin-top: 0.25rem;
+}
+
+.movement-amount {
+	font-variant-numeric: tabular-nums;
+	font-weight: 800;
+	white-space: nowrap;
+}
+
+.movement-income {
+	color: #86efac;
+}
+
+.movement-expense {
+	color: #fca5a5;
+}
+
+.movement-meta {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem;
+	line-height: 1.45;
+}
+
 @media (max-width: 48rem) {
 	.accounts-header {
 		flex-direction: column;
@@ -471,7 +627,8 @@ select {
 		width: 100%;
 	}
 
-	.accounts-content {
+	.accounts-content,
+	.movements-content {
 		grid-template-columns: 1fr;
 	}
 }
@@ -482,7 +639,8 @@ select {
 		padding: 1rem;
 	}
 
-	.accounts-page {
+	.accounts-page,
+	.movements-page {
 		padding: 1.5rem 1rem 2rem;
 	}
 
@@ -520,5 +678,26 @@ select {
 
 	.account-balance {
 		align-self: flex-end;
+	}
+
+	.app-header {
+		align-items: stretch;
+		flex-direction: column;
+		gap: 1rem;
+	}
+
+	.app-nav,
+	.app-header-actions {
+		width: 100%;
+	}
+
+	.app-header-actions {
+		align-items: stretch;
+		flex-direction: column;
+	}
+
+	.movement-card-header {
+		align-items: flex-start;
+		flex-direction: column;
 	}
 }
