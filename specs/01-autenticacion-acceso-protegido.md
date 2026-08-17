@@ -1,6 +1,6 @@
 # SPEC 01 — Autenticación y acceso protegido
 
-> **Status:** Aprobado
+> **Status:** Implemented
 > **Date:** 2026-08-16
 > **Objective:** Permitir que el único usuario autorizado acceda mediante email y contraseña a las rutas privadas de la aplicación desde una sesión persistente de Supabase Auth.
 
