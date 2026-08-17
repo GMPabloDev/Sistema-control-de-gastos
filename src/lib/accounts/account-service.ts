@@ -41,7 +41,12 @@ export async function createAccount(input: AccountInput): Promise<AccountService
 		.single();
 
 	if (error) {
-		return { data: null, error: 'No se pudo crear la cuenta. Intentá nuevamente.' };
+		return {
+			data: null,
+			error: isDuplicateAccountError(error)
+				? 'Ya existe una cuenta con ese nombre y moneda.'
+				: 'No se pudo crear la cuenta. Intentá nuevamente.'
+		};
 	}
 
 	return { data: normalizeAccount(data), error: null };
@@ -67,7 +72,12 @@ export async function updateAccount(
 		.single();
 
 	if (error) {
-		return { data: null, error: 'No se pudo actualizar la cuenta. Intentá nuevamente.' };
+		return {
+			data: null,
+			error: isDuplicateAccountError(error)
+				? 'Ya existe otra cuenta con ese nombre y moneda.'
+				: 'No se pudo actualizar la cuenta. Intentá nuevamente.'
+		};
 	}
 
 	return { data: normalizeAccount(data), error: null };
@@ -116,6 +126,10 @@ function normalizeAccount(row: AccountRow): Account {
 		...row,
 		opening_balance: String(row.opening_balance)
 	};
+}
+
+function isDuplicateAccountError(error: { code?: string; message?: string }) {
+	return error.code === '23505' && error.message?.includes('accounts_user_name_currency_unique_idx');
 }
 
 function validateAccountInput(input: AccountInput): string | null {
