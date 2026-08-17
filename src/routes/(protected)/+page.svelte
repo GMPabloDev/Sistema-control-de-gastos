@@ -186,6 +186,10 @@
 		return left.name.localeCompare(right.name);
 	}
 
+	function hasFinancialHistory(account: Account) {
+		return account.movement_count + account.transfer_count > 0;
+	}
+
 	function formatBalance(value: string) {
 		const [whole, decimals = ''] = value.split('.');
 		return `${whole}.${decimals.padEnd(2, '0')}`;
@@ -234,7 +238,7 @@
 							id={`edit-currency-${account.id}`}
 							value={editingForm.currency}
 							onchange={handleEditingCurrencyChange}
-							disabled={account.movement_count > 0}
+							disabled={hasFinancialHistory(account)}
 						>
 							{#each currencies as currency}
 								<option value={currency}>{currency}</option>
@@ -250,12 +254,12 @@
 						bind:value={editingForm.openingBalance}
 						inputmode="decimal"
 						autocomplete="off"
-						disabled={account.movement_count > 0}
+						disabled={hasFinancialHistory(account)}
 					/>
 				</div>
 
-				{#if account.movement_count > 0}
-					<p class="account-protection-note">Esta cuenta tiene movimientos. La moneda y el saldo inicial están protegidos.</p>
+				{#if hasFinancialHistory(account)}
+					<p class="account-protection-note">Esta cuenta tiene historial financiero. La moneda y el saldo inicial están protegidos.</p>
 				{/if}
 
 				{#if editingError}
@@ -280,8 +284,8 @@
 							<span class="account-type-icon" aria-hidden="true">{account.type === 'cash' ? 'E' : 'B'}</span>
 							{account.type === 'cash' ? 'Efectivo' : 'Banco'}
 						</span>
-						{#if account.movement_count > 0}
-							<span class="account-status-badge"><span aria-hidden="true">●</span> Con movimientos</span>
+						{#if hasFinancialHistory(account)}
+							<span class="account-status-badge"><span aria-hidden="true">●</span> Con historial</span>
 						{/if}
 					</div>
 				</div>
@@ -298,7 +302,7 @@
 				<button class="secondary-button compact-button" type="button" onclick={() => void handleArchive(account)} disabled={mutatingId !== null}>
 					{account.is_archived ? 'Reactivar' : 'Archivar'}
 				</button>
-				{#if account.movement_count === 0}
+				{#if !hasFinancialHistory(account)}
 					<button class="danger-button compact-button" type="button" onclick={() => openDeleteDialog(account)} disabled={mutatingId !== null}>
 						Eliminar
 					</button>

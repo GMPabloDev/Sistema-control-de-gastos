@@ -13,6 +13,7 @@ export type Account = {
 	opening_balance: string;
 	current_balance: string;
 	movement_count: number;
+	transfer_count: number;
 	is_archived: boolean;
 	created_at: string;
 };

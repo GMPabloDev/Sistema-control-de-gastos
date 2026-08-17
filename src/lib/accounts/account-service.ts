@@ -2,7 +2,7 @@ import { supabase } from '$lib/supabase/client';
 import { accountTypes, currencies, type Account, type AccountInput, type AccountServiceResult } from './types';
 
 const accountSelect =
-	'id, user_id, name, type, currency, opening_balance, current_balance, movement_count, is_archived, created_at';
+	'id, user_id, name, type, currency, opening_balance, current_balance, movement_count, transfer_count, is_archived, created_at';
 const accountWriteSelect = 'id';
 
 export async function listAccounts(): Promise<AccountServiceResult<Account[]>> {
@@ -102,7 +102,7 @@ export async function deleteAccount(accountId: number): Promise<AccountServiceRe
 
 	if (error || !data) {
 		if (isAccountWithMovementsError(error)) {
-			return { data: null, error: 'No se puede eliminar una cuenta que tiene movimientos.' };
+			return { data: null, error: 'No se puede eliminar una cuenta que tiene historial financiero.' };
 		}
 
 		return { data: null, error: 'No se pudo eliminar la cuenta. Intentá nuevamente.' };
@@ -111,10 +111,11 @@ export async function deleteAccount(accountId: number): Promise<AccountServiceRe
 	return { data: null, error: null };
 }
 
-type AccountRow = Omit<Account, 'opening_balance' | 'current_balance' | 'movement_count'> & {
+type AccountRow = Omit<Account, 'opening_balance' | 'current_balance' | 'movement_count' | 'transfer_count'> & {
 	opening_balance: string | number;
 	current_balance: string | number;
 	movement_count: number | string;
+	transfer_count: number | string;
 };
 
 function normalizeAccount(row: AccountRow): Account {
@@ -122,7 +123,8 @@ function normalizeAccount(row: AccountRow): Account {
 		...row,
 		opening_balance: String(row.opening_balance),
 		current_balance: String(row.current_balance),
-		movement_count: Number(row.movement_count)
+		movement_count: Number(row.movement_count),
+		transfer_count: Number(row.transfer_count)
 	};
 }
 
@@ -163,8 +165,8 @@ function translateAccountMutationError(
 
 	if (isAccountWithMovementsError(error)) {
 		return action === 'eliminar'
-			? 'No se puede eliminar una cuenta que tiene movimientos.'
-			: 'No se puede cambiar la moneda ni el saldo inicial de una cuenta con movimientos.';
+			? 'No se puede eliminar una cuenta que tiene historial financiero.'
+			: 'No se puede cambiar la moneda ni el saldo inicial de una cuenta con historial financiero.';
 	}
 
 	return `No se pudo ${action} la cuenta. Intentá nuevamente.`;
