@@ -223,6 +223,12 @@
 		return `${sign} ${getAccountCurrency(movement.account_id)} ${formatAmount(movement.amount)}`;
 	}
 
+	function formatMovementDate(value: string) {
+		const [year, month, day] = value.split('-');
+		const monthNames = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+		return `${Number(day)} ${monthNames[Number(month) - 1]} ${year}`;
+	}
+
 	function getTodayIso() {
 		const today = new Date();
 		const year = today.getFullYear();
@@ -386,7 +392,10 @@
 							{:else}
 								<div class="movement-card-header">
 									<div>
-										<strong>{movement.type === 'income' ? 'Ingreso' : 'Gasto'}</strong>
+										<span class:movement-kind-income={movement.type === 'income'} class:movement-kind-expense={movement.type === 'expense'} class="movement-kind-badge">
+											<span aria-hidden="true">{movement.type === 'income' ? '↑' : '↓'}</span>
+											{movement.type === 'income' ? 'Ingreso' : 'Gasto'}
+										</span>
 										<span class="movement-account">{getAccountLabel(movement.account_id)}</span>
 									</div>
 									<span class:movement-income={movement.type === 'income'} class:movement-expense={movement.type === 'expense'} class="movement-amount">
@@ -394,10 +403,10 @@
 									</span>
 								</div>
 
-								<div class="movement-meta">
-									<span>{movement.occurred_on}</span>
+								<div class="movement-details">
+									<time class="movement-date" datetime={movement.occurred_on}>{formatMovementDate(movement.occurred_on)}</time>
 									{#if movement.description}
-										<span>{movement.description}</span>
+										<p class="movement-description">{movement.description}</p>
 									{/if}
 								</div>
 

@@ -254,6 +254,10 @@
 					/>
 				</div>
 
+				{#if account.movement_count > 0}
+					<p class="account-protection-note">Esta cuenta tiene movimientos. La moneda y el saldo inicial están protegidos.</p>
+				{/if}
+
 				{#if editingError}
 					<p class="inline-error" role="alert">{editingError}</p>
 				{/if}
@@ -269,9 +273,17 @@
 			</form>
 		{:else}
 			<div class="account-card-content">
-				<div>
+				<div class="account-identity">
 					<strong>{account.name}</strong>
-					<span class="account-type">{account.type === 'cash' ? 'Efectivo' : 'Banco'}</span>
+					<div class="account-labels">
+						<span class:account-type-bank={account.type === 'bank'} class="account-type-badge">
+							<span class="account-type-icon" aria-hidden="true">{account.type === 'cash' ? 'E' : 'B'}</span>
+							{account.type === 'cash' ? 'Efectivo' : 'Banco'}
+						</span>
+						{#if account.movement_count > 0}
+							<span class="account-status-badge"><span aria-hidden="true">●</span> Con movimientos</span>
+						{/if}
+					</div>
 				</div>
 				<div class="account-balance">
 					<strong>{account.currency} {formatBalance(account.current_balance)}</strong>
@@ -290,8 +302,6 @@
 					<button class="danger-button compact-button" type="button" onclick={() => openDeleteDialog(account)} disabled={mutatingId !== null}>
 						Eliminar
 					</button>
-				{:else}
-					<span class="account-type">Tiene movimientos: base protegida</span>
 				{/if}
 			</div>
 
