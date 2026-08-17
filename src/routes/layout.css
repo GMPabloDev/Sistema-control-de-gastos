@@ -715,6 +715,114 @@ textarea {
 	overflow-wrap: anywhere;
 }
 
+.transfers-page {
+	width: min(100%, 72rem);
+	margin: 0 auto;
+	padding: 2rem 1.5rem 3rem;
+}
+
+.transfers-content {
+	display: grid;
+	grid-template-columns: minmax(16rem, 20rem) minmax(0, 1fr);
+	align-items: start;
+	gap: 1.5rem;
+}
+
+.transfer-form,
+.transfer-edit-form {
+	gap: 1rem;
+}
+
+.transfer-list {
+	display: grid;
+	gap: 0.75rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.transfer-card {
+	display: grid;
+	gap: 0.75rem;
+	padding: 1rem;
+	border: 1px solid #33465f;
+	border-radius: 0.75rem;
+	background: #182231;
+}
+
+.transfer-card-editing {
+	border-color: #52647b;
+}
+
+.transfer-card-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1rem;
+}
+
+.transfer-route {
+	display: grid;
+	gap: 0.55rem;
+	min-width: 0;
+}
+
+.transfer-route strong {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.45rem;
+	color: #f8fafc;
+}
+
+.transfer-kind-badge {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.35rem;
+	width: fit-content;
+	padding: 0.25rem 0.55rem;
+	border: 1px solid #256b8c;
+	border-radius: 999px;
+	color: #bae6fd;
+	background: rgb(14 116 144 / 22%);
+	font-size: 0.8rem;
+	font-weight: 800;
+	line-height: 1.2;
+}
+
+.transfer-arrow {
+	color: #7dd3fc;
+}
+
+.transfer-amount {
+	flex-shrink: 0;
+	color: #bae6fd;
+	font-variant-numeric: tabular-nums;
+	font-weight: 800;
+	white-space: nowrap;
+}
+
+.transfer-details {
+	display: grid;
+	gap: 0.35rem;
+	padding-top: 0.7rem;
+	border-top: 1px solid #2b3a4f;
+}
+
+.transfer-date {
+	color: #cbd5e1;
+	font-size: 0.85rem;
+	font-weight: 700;
+}
+
+.transfer-description {
+	margin: 0;
+	color: #a8b4c5;
+	font-size: 0.9rem;
+	line-height: 1.45;
+	overflow-wrap: anywhere;
+}
+
 @media (max-width: 48rem) {
 	.accounts-header {
 		flex-direction: column;
@@ -725,7 +833,8 @@ textarea {
 	}
 
 	.accounts-content,
-	.movements-content {
+	.movements-content,
+	.transfers-content {
 		grid-template-columns: 1fr;
 	}
 }
@@ -737,7 +846,8 @@ textarea {
 	}
 
 	.accounts-page,
-	.movements-page {
+	.movements-page,
+	.transfers-page {
 		padding: 1.5rem 1rem 2rem;
 	}
 
@@ -793,7 +903,8 @@ textarea {
 		flex-direction: column;
 	}
 
-	.movement-card-header {
+	.movement-card-header,
+	.transfer-card-header {
 		align-items: flex-start;
 		flex-direction: column;
 	}

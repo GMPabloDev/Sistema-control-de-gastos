@@ -40,6 +40,7 @@
 			<nav class="app-nav" aria-label="Navegación principal">
 				<a href="/" aria-current={page.url.pathname === '/' ? 'page' : undefined}>Cuentas</a>
 				<a href="/movements" aria-current={page.url.pathname === '/movements' ? 'page' : undefined}>Movimientos</a>
+				<a href="/transfers" aria-current={page.url.pathname === '/transfers' ? 'page' : undefined}>Transferencias</a>
 				<a href="/categories" aria-current={page.url.pathname === '/categories' ? 'page' : undefined}>Categorías</a>
 			</nav>
 
