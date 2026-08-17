@@ -14,7 +14,7 @@ export async function listAccounts(): Promise<AccountServiceResult<Account[]>> {
 		return { data: null, error: 'No se pudieron cargar las cuentas. Intentá nuevamente.' };
 	}
 
-	return { data: (data ?? []) as Account[], error: null };
+	return { data: (data ?? []).map(normalizeAccount), error: null };
 }
 
 export async function createAccount(input: AccountInput): Promise<AccountServiceResult<Account>> {
@@ -44,7 +44,7 @@ export async function createAccount(input: AccountInput): Promise<AccountService
 		return { data: null, error: 'No se pudo crear la cuenta. Intentá nuevamente.' };
 	}
 
-	return { data: data as Account, error: null };
+	return { data: normalizeAccount(data), error: null };
 }
 
 export async function updateAccount(
@@ -70,7 +70,7 @@ export async function updateAccount(
 		return { data: null, error: 'No se pudo actualizar la cuenta. Intentá nuevamente.' };
 	}
 
-	return { data: data as Account, error: null };
+	return { data: normalizeAccount(data), error: null };
 }
 
 export async function setAccountArchived(
@@ -89,7 +89,7 @@ export async function setAccountArchived(
 		return { data: null, error: `No se pudo ${action} la cuenta. Intentá nuevamente.` };
 	}
 
-	return { data: data as Account, error: null };
+	return { data: normalizeAccount(data), error: null };
 }
 
 export async function deleteAccount(accountId: number): Promise<AccountServiceResult<null>> {
@@ -105,6 +105,17 @@ export async function deleteAccount(accountId: number): Promise<AccountServiceRe
 	}
 
 	return { data: null, error: null };
+}
+
+type AccountRow = Omit<Account, 'opening_balance'> & {
+	opening_balance: string | number;
+};
+
+function normalizeAccount(row: AccountRow): Account {
+	return {
+		...row,
+		opening_balance: String(row.opening_balance)
+	};
 }
 
 function validateAccountInput(input: AccountInput): string | null {
