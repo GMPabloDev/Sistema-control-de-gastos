@@ -11,6 +11,8 @@ export type Account = {
 	type: AccountType;
 	currency: Currency;
 	opening_balance: string;
+	current_balance: string;
+	movement_count: number;
 	is_archived: boolean;
 	created_at: string;
 };

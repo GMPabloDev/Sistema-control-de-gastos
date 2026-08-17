@@ -1,11 +1,13 @@
 import { supabase } from '$lib/supabase/client';
 import { accountTypes, currencies, type Account, type AccountInput, type AccountServiceResult } from './types';
 
-const accountSelect = 'id, user_id, name, type, currency, opening_balance, is_archived, created_at';
+const accountSelect =
+	'id, user_id, name, type, currency, opening_balance, current_balance, movement_count, is_archived, created_at';
+const accountWriteSelect = 'id';
 
 export async function listAccounts(): Promise<AccountServiceResult<Account[]>> {
 	const { data, error } = await supabase
-		.from('accounts')
+		.from('account_balances')
 		.select(accountSelect)
 		.order('is_archived', { ascending: true })
 		.order('name', { ascending: true });
@@ -26,30 +28,23 @@ export async function createAccount(input: AccountInput): Promise<AccountService
 		return { data: null, error: 'No hay una sesión válida para crear la cuenta.' };
 	}
 
-	const name = input.name.trim();
-	const openingBalance = normalizeOpeningBalance(input.openingBalance);
 	const { data, error } = await supabase
 		.from('accounts')
 		.insert({
 			user_id: userData.user.id,
-			name,
+			name: input.name.trim(),
 			type: input.type,
 			currency: input.currency,
-			opening_balance: openingBalance
+			opening_balance: normalizeOpeningBalance(input.openingBalance)
 		})
-		.select(accountSelect)
+		.select(accountWriteSelect)
 		.single();
 
 	if (error) {
-		return {
-			data: null,
-			error: isDuplicateAccountError(error)
-				? 'Ya existe una cuenta con ese nombre y moneda.'
-				: 'No se pudo crear la cuenta. Intentá nuevamente.'
-		};
+		return { data: null, error: translateAccountMutationError(error, 'crear') };
 	}
 
-	return { data: normalizeAccount(data), error: null };
+	return getAccountById(data.id, 'crear');
 }
 
 export async function updateAccount(
@@ -68,19 +63,14 @@ export async function updateAccount(
 			opening_balance: normalizeOpeningBalance(input.openingBalance)
 		})
 		.eq('id', accountId)
-		.select(accountSelect)
+		.select(accountWriteSelect)
 		.single();
 
 	if (error) {
-		return {
-			data: null,
-			error: isDuplicateAccountError(error)
-				? 'Ya existe otra cuenta con ese nombre y moneda.'
-				: 'No se pudo actualizar la cuenta. Intentá nuevamente.'
-		};
+		return { data: null, error: translateAccountMutationError(error, 'actualizar') };
 	}
 
-	return { data: normalizeAccount(data), error: null };
+	return getAccountById(data.id, 'actualizar');
 }
 
 export async function setAccountArchived(
@@ -91,15 +81,15 @@ export async function setAccountArchived(
 		.from('accounts')
 		.update({ is_archived: isArchived })
 		.eq('id', accountId)
-		.select(accountSelect)
+		.select(accountWriteSelect)
 		.single();
 
 	if (error) {
 		const action = isArchived ? 'archivar' : 'reactivar';
-		return { data: null, error: `No se pudo ${action} la cuenta. Intentá nuevamente.` };
+		return { data: null, error: translateAccountMutationError(error, action) };
 	}
 
-	return { data: normalizeAccount(data), error: null };
+	return getAccountById(data.id, isArchived ? 'archivar' : 'reactivar');
 }
 
 export async function deleteAccount(accountId: number): Promise<AccountServiceResult<null>> {
@@ -111,25 +101,73 @@ export async function deleteAccount(accountId: number): Promise<AccountServiceRe
 		.single();
 
 	if (error || !data) {
+		if (isAccountWithMovementsError(error)) {
+			return { data: null, error: 'No se puede eliminar una cuenta que tiene movimientos.' };
+		}
+
 		return { data: null, error: 'No se pudo eliminar la cuenta. Intentá nuevamente.' };
 	}
 
 	return { data: null, error: null };
 }
 
-type AccountRow = Omit<Account, 'opening_balance'> & {
+type AccountRow = Omit<Account, 'opening_balance' | 'current_balance' | 'movement_count'> & {
 	opening_balance: string | number;
+	current_balance: string | number;
+	movement_count: number | string;
 };
 
 function normalizeAccount(row: AccountRow): Account {
 	return {
 		...row,
-		opening_balance: String(row.opening_balance)
+		opening_balance: String(row.opening_balance),
+		current_balance: String(row.current_balance),
+		movement_count: Number(row.movement_count)
 	};
 }
 
-function isDuplicateAccountError(error: { code?: string; message?: string }) {
-	return error.code === '23505' && error.message?.includes('accounts_user_name_currency_unique_idx');
+async function getAccountById(
+	accountId: number,
+	action: string
+): Promise<AccountServiceResult<Account>> {
+	const { data, error } = await supabase
+		.from('account_balances')
+		.select(accountSelect)
+		.eq('id', accountId)
+		.single();
+
+	if (error || !data) {
+		return { data: null, error: `No se pudo ${action} la cuenta. Intentá nuevamente.` };
+	}
+
+	return { data: normalizeAccount(data), error: null };
+}
+
+function isDuplicateAccountError(error: { code?: string; message?: string } | null) {
+	return error?.code === '23505' && error.message?.includes('accounts_user_name_currency_unique_idx');
+}
+
+function isAccountWithMovementsError(error: { code?: string; message?: string } | null) {
+	return error?.message?.includes('ACCOUNT_HAS_MOVEMENTS') || error?.message?.includes('movements_account_user_fkey');
+}
+
+function translateAccountMutationError(
+	error: { code?: string; message?: string },
+	action: string
+): string {
+	if (isDuplicateAccountError(error)) {
+		return action === 'actualizar'
+			? 'Ya existe otra cuenta con ese nombre y moneda.'
+			: 'Ya existe una cuenta con ese nombre y moneda.';
+	}
+
+	if (isAccountWithMovementsError(error)) {
+		return action === 'eliminar'
+			? 'No se puede eliminar una cuenta que tiene movimientos.'
+			: 'No se puede cambiar la moneda ni el saldo inicial de una cuenta con movimientos.';
+	}
+
+	return `No se pudo ${action} la cuenta. Intentá nuevamente.`;
 }
 
 function validateAccountInput(input: AccountInput): string | null {

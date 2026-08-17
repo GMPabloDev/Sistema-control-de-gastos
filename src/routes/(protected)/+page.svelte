@@ -250,6 +250,7 @@
 							id={`edit-currency-${account.id}`}
 							value={editingForm.currency}
 							onchange={handleEditingCurrencyChange}
+							disabled={account.movement_count > 0}
 						>
 							{#each currencies as currency}
 								<option value={currency}>{currency}</option>
@@ -265,6 +266,7 @@
 						bind:value={editingForm.openingBalance}
 						inputmode="decimal"
 						autocomplete="off"
+						disabled={account.movement_count > 0}
 					/>
 				</div>
 
@@ -287,7 +289,10 @@
 					<strong>{account.name}</strong>
 					<span class="account-type">{account.type === 'cash' ? 'Efectivo' : 'Banco'}</span>
 				</div>
-				<span class="account-balance">{account.currency} {formatBalance(account.opening_balance)}</span>
+				<div class="account-balance">
+					<strong>{account.currency} {formatBalance(account.current_balance)}</strong>
+					<span class="account-type">Inicial: {formatBalance(account.opening_balance)}</span>
+				</div>
 			</div>
 
 			<div class="account-actions">
@@ -297,9 +302,13 @@
 				<button class="secondary-button compact-button" type="button" onclick={() => void handleArchive(account)} disabled={mutatingId !== null}>
 					{account.is_archived ? 'Reactivar' : 'Archivar'}
 				</button>
-				<button class="danger-button compact-button" type="button" onclick={() => openDeleteDialog(account)} disabled={mutatingId !== null}>
-					Eliminar
-				</button>
+				{#if account.movement_count === 0}
+					<button class="danger-button compact-button" type="button" onclick={() => openDeleteDialog(account)} disabled={mutatingId !== null}>
+						Eliminar
+					</button>
+				{:else}
+					<span class="account-type">Tiene movimientos: base protegida</span>
+				{/if}
 			</div>
 
 			{#if mutationErrorId === account.id && mutationError}
@@ -344,7 +353,7 @@
 		<div>
 			<p class="eyebrow">CashPT</p>
 			<h1>Mis cuentas</h1>
-			<p class="muted-text">Administrá tus fondos y consultá el saldo inicial de cada cuenta.</p>
+			<p class="muted-text">Administrá tus fondos y consultá el saldo vigente de cada cuenta.</p>
 		</div>
 
 		<div class="account-row">
@@ -414,7 +423,7 @@
 		<section class="accounts-panel" aria-labelledby="accounts-title">
 			<div class="section-heading">
 				<h2 id="accounts-title">Cuentas</h2>
-				<p class="muted-text">Tus cuentas se almacenan de forma segura y separadas por moneda.</p>
+				<p class="muted-text">El saldo vigente incluye los movimientos confirmados y respeta la moneda de cada cuenta.</p>
 			</div>
 
 			{#if loading}
