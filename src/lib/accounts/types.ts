@@ -1,0 +1,28 @@
+export const accountTypes = ['cash', 'bank'] as const;
+export type AccountType = (typeof accountTypes)[number];
+
+export const currencies = ['PEN', 'USD'] as const;
+export type Currency = (typeof currencies)[number];
+
+export type Account = {
+	id: number;
+	user_id: string;
+	name: string;
+	type: AccountType;
+	currency: Currency;
+	opening_balance: string;
+	is_archived: boolean;
+	created_at: string;
+};
+
+export type AccountInput = {
+	name: string;
+	type: AccountType;
+	currency: Currency;
+	openingBalance: string;
+};
+
+export type AccountServiceResult<T> = {
+	data: T | null;
+	error: string | null;
+};
