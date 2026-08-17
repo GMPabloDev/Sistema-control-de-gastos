@@ -1,6 +1,6 @@
 # SPEC 04 — Categorías de movimientos
 
-> **Status:** Aprobado
+> **Status:** Implementado
 > **Depends on:** SPEC 03
 > **Date:** 2026-08-17
 > **Objective:** Permitir gestionar categorías personales y exigir una categoría compatible en cada ingreso o gasto.

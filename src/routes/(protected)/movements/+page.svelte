@@ -427,6 +427,21 @@
 												{/each}
 											</select>
 										</div>
+
+										<div class="form-field">
+											<label for={`edit-movement-category-${movement.id}`}>Categoría</label>
+											<select
+												id={`edit-movement-category-${movement.id}`}
+												value={editingForm.categoryId || ''}
+												onchange={handleEditingCategoryChange}
+												disabled={getSelectableCategories(movement, editingForm.type).length === 0 || mutatingId !== null}
+											>
+												<option value="">Seleccioná una categoría</option>
+												{#each getSelectableCategories(movement, editingForm.type) as category (category.id)}
+													<option value={category.id}>{category.name}{category.is_archived ? ' · Archivada' : ''}</option>
+												{/each}
+											</select>
+										</div>
 									</div>
 
 									<div class="form-grid">
@@ -446,12 +461,15 @@
 										<textarea id={`edit-movement-description-${movement.id}`} bind:value={editingForm.description} rows="3" disabled={mutatingId !== null}></textarea>
 									</div>
 
+									{#if getSelectableCategories(movement, editingForm.type).length === 0}
+										<p class="inline-error" role="alert">Necesitás una categoría activa para este tipo. <a href="/categories">Gestionar categorías</a>.</p>
+									{/if}
 									{#if editingError}
 										<p class="inline-error" role="alert">{editingError}</p>
 									{/if}
 
 									<div class="account-actions">
-										<button class="primary-button compact-button" type="submit" disabled={mutatingId !== null}>
+										<button class="primary-button compact-button" type="submit" disabled={mutatingId !== null || editingForm.categoryId === 0}>
 											{mutatingId === movement.id ? 'Guardando…' : 'Guardar cambios'}
 										</button>
 										<button class="secondary-button compact-button" type="button" onclick={cancelEditing} disabled={mutatingId !== null}>Cancelar</button>
@@ -473,6 +491,7 @@
 
 								<div class="movement-details">
 									<time class="movement-date" datetime={movement.occurred_on}>{formatMovementDate(movement.occurred_on)}</time>
+									<span class="movement-category">Categoría: {getCategoryLabel(movement.category_id)}</span>
 									{#if movement.description}
 										<p class="movement-description">{movement.description}</p>
 									{/if}
