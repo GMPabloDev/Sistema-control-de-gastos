@@ -199,12 +199,16 @@
 
 				<div class="form-field">
 					<label for={`edit-category-type-${category.id}`}>Tipo</label>
-					<select id={`edit-category-type-${category.id}`} bind:value={editingForm.type}>
+					<select id={`edit-category-type-${category.id}`} bind:value={editingForm.type} disabled={category.movement_count > 0 || mutatingId !== null}>
 						{#each categoryTypes as type}
 							<option value={type}>{categoryTypeLabel(type)}</option>
 						{/each}
 					</select>
 				</div>
+
+				{#if category.movement_count > 0}
+					<p class="account-protection-note">Tiene {category.movement_count} movimiento{category.movement_count === 1 ? '' : 's'}. El tipo y la eliminación están protegidos.</p>
+				{/if}
 
 				{#if editingError}
 					<p class="inline-error" role="alert">{editingError}</p>
@@ -239,9 +243,11 @@
 				<button class="secondary-button compact-button" type="button" onclick={() => void handleArchive(category)} disabled={mutatingId !== null}>
 					{category.is_archived ? 'Reactivar' : 'Archivar'}
 				</button>
-				<button class="danger-button compact-button" type="button" onclick={() => openDeleteDialog(category)} disabled={mutatingId !== null}>
-					Eliminar
-				</button>
+				{#if category.movement_count === 0}
+					<button class="danger-button compact-button" type="button" onclick={() => openDeleteDialog(category)} disabled={mutatingId !== null}>
+						Eliminar
+					</button>
+				{/if}
 			</div>
 
 			{#if mutationErrorId === category.id && mutationError}

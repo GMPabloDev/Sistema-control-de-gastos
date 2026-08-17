@@ -2,6 +2,8 @@
 	import { onMount } from 'svelte';
 	import { listAccounts } from '$lib/accounts/account-service';
 	import type { Account } from '$lib/accounts/types';
+	import { listCategories } from '$lib/categories/category-service';
+	import type { Category } from '$lib/categories/types';
 	import {
 		createMovement,
 		deleteMovement,
@@ -18,6 +20,7 @@
 	const todayIso = getTodayIso();
 
 	let accounts = $state<Account[]>([]);
+	let categories = $state<Category[]>([]);
 	let movements = $state<Movement[]>([]);
 	let loading = $state(true);
 	let loadError = $state<string | null>(null);
@@ -43,14 +46,21 @@
 		loading = true;
 		loadError = null;
 
-		const [movementResult, accountResult] = await Promise.all([listMovements(), listAccounts()]);
-		if (movementResult.error || accountResult.error) {
-			loadError = movementResult.error ?? accountResult.error;
+		const [movementResult, accountResult, categoryResult] = await Promise.all([
+			listMovements(),
+			listAccounts(),
+			listCategories()
+		]);
+		if (movementResult.error || accountResult.error || categoryResult.error) {
+			loadError = movementResult.error ?? accountResult.error ?? categoryResult.error;
 			movements = [];
 			accounts = [];
+			categories = [];
 		} else {
 			movements = movementResult.data ?? [];
 			accounts = accountResult.data ?? [];
+			categories = categoryResult.data ?? [];
+			setDefaultCategory(form);
 		}
 
 		loading = false;
@@ -69,6 +79,7 @@
 		} else if (result.data) {
 			movements = [result.data, ...movements].sort(compareMovements);
 			form = createEmptyForm();
+			setDefaultCategory(form);
 		}
 
 		submitting = false;
@@ -80,6 +91,7 @@
 		editingError = null;
 		editingForm.accountId = movement.account_id;
 		editingForm.type = movement.type;
+		editingForm.categoryId = movement.category_id;
 		editingForm.amount = movement.amount;
 		editingForm.occurredOn = movement.occurred_on;
 		editingForm.description = movement.description ?? '';
@@ -166,6 +178,7 @@
 		return {
 			accountId: 0,
 			type: 'expense',
+			categoryId: 0,
 			amount: '',
 			occurredOn: todayIso,
 			description: ''
@@ -189,6 +202,33 @@
 		return getAccount(accountId)?.currency ?? '';
 	}
 
+	function getCategory(categoryId: number) {
+		return categories.find((category) => category.id === categoryId);
+	}
+
+	function getCategoryLabel(categoryId: number) {
+		return getCategory(categoryId)?.name ?? 'Categoría no disponible';
+	}
+
+	function getActiveCategories(type: MovementType) {
+		return categories.filter((category) => !category.is_archived && category.type === type);
+	}
+
+	function getSelectableCategories(movement: Movement | null, type: MovementType) {
+		const activeCategories = getActiveCategories(type);
+		const currentCategory = movement ? getCategory(movement.category_id) : null;
+
+		if (currentCategory?.is_archived && currentCategory.type === type) {
+			return [...activeCategories, currentCategory].sort((left, right) => left.name.localeCompare(right.name));
+		}
+
+		return activeCategories;
+	}
+
+	function setDefaultCategory(input: MovementInput) {
+		input.categoryId = getActiveCategories(input.type)[0]?.id ?? 0;
+	}
+
 	function getSelectableAccounts(movement: Movement | null = null) {
 		if (!movement || !movement.account_id || !getAccount(movement.account_id)?.is_archived) {
 			return activeAccounts;
@@ -207,10 +247,20 @@
 
 	function handleCreateTypeChange(event: Event) {
 		form.type = (event.currentTarget as HTMLSelectElement).value as MovementType;
+		setDefaultCategory(form);
 	}
 
-	function handleEditingTypeChange(event: Event) {
+	function handleEditingTypeChange(event: Event, movement: Movement) {
 		editingForm.type = (event.currentTarget as HTMLSelectElement).value as MovementType;
+		editingForm.categoryId = getSelectableCategories(movement, editingForm.type)[0]?.id ?? 0;
+	}
+
+	function handleCreateCategoryChange(event: Event) {
+		form.categoryId = Number((event.currentTarget as HTMLSelectElement).value);
+	}
+
+	function handleEditingCategoryChange(event: Event) {
+		editingForm.categoryId = Number((event.currentTarget as HTMLSelectElement).value);
 	}
 
 	function formatAmount(value: string) {
@@ -285,6 +335,21 @@
 					</div>
 
 					<div class="form-field">
+						<label for="movement-category">Categoría</label>
+						<select
+							id="movement-category"
+							value={form.categoryId || ''}
+							onchange={handleCreateCategoryChange}
+							disabled={getActiveCategories(form.type).length === 0 || submitting || mutatingId !== null}
+						>
+							<option value="">Seleccioná una categoría</option>
+							{#each getActiveCategories(form.type) as category (category.id)}
+								<option value={category.id}>{category.name}</option>
+							{/each}
+						</select>
+					</div>
+
+					<div class="form-field">
 						<label for="movement-amount">Importe</label>
 						<input id="movement-amount" bind:value={form.amount} inputmode="decimal" placeholder="0.00" autocomplete="off" disabled={submitting || mutatingId !== null} />
 					</div>
@@ -303,12 +368,15 @@
 				{#if activeAccounts.length === 0}
 					<p class="inline-error" role="alert">Necesitás una cuenta activa para registrar movimientos.</p>
 				{/if}
+				{#if getActiveCategories(form.type).length === 0}
+					<p class="inline-error" role="alert">Necesitás una categoría activa para este tipo de movimiento. <a href="/categories">Gestionar categorías</a>.</p>
+				{/if}
 				{#if formError}
 					<p class="error-message" role="alert">{formError}</p>
 				{/if}
 
 				<div class="form-actions">
-					<button class="primary-button" type="submit" disabled={submitting || mutatingId !== null || activeAccounts.length === 0}>
+					<button class="primary-button" type="submit" disabled={submitting || mutatingId !== null || activeAccounts.length === 0 || form.categoryId === 0}>
 						{submitting ? 'Guardando…' : 'Registrar movimiento'}
 					</button>
 				</div>
@@ -353,7 +421,7 @@
 
 										<div class="form-field">
 											<label for={`edit-movement-type-${movement.id}`}>Tipo</label>
-											<select id={`edit-movement-type-${movement.id}`} value={editingForm.type} onchange={handleEditingTypeChange} disabled={mutatingId !== null}>
+											<select id={`edit-movement-type-${movement.id}`} value={editingForm.type} onchange={(event) => handleEditingTypeChange(event, movement)} disabled={mutatingId !== null}>
 												{#each movementTypes as type}
 													<option value={type}>{type === 'income' ? 'Ingreso' : 'Gasto'}</option>
 												{/each}

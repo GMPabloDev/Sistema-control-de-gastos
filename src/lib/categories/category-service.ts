@@ -1,12 +1,12 @@
 import { supabase } from '$lib/supabase/client';
 import { categoryTypes, type Category, type CategoryInput, type CategoryServiceResult } from './types';
 
-const categorySelect = 'id, user_id, name, type, is_archived, created_at';
+const categorySelect = 'id, user_id, name, type, is_archived, created_at, movement_count';
 const categoryWriteSelect = 'id';
 
 export async function listCategories(): Promise<CategoryServiceResult<Category[]>> {
 	const { data, error } = await supabase
-		.from('categories')
+		.from('category_usage')
 		.select(categorySelect)
 		.order('is_archived', { ascending: true })
 		.order('name', { ascending: true });
@@ -111,10 +111,13 @@ export async function deleteCategory(categoryId: number): Promise<CategoryServic
 	return { data: null, error: null };
 }
 
-type CategoryRow = Omit<Category, 'id'> & { id: number | string };
+type CategoryRow = Omit<Category, 'id' | 'movement_count'> & {
+	id: number | string;
+	movement_count: number | string;
+};
 
 function normalizeCategory(row: CategoryRow): Category {
-	return { ...row, id: Number(row.id) };
+	return { ...row, id: Number(row.id), movement_count: Number(row.movement_count) };
 }
 
 async function getCategoryById(
@@ -122,7 +125,7 @@ async function getCategoryById(
 	action: string
 ): Promise<CategoryServiceResult<Category>> {
 	const { data, error } = await supabase
-		.from('categories')
+		.from('category_usage')
 		.select(categorySelect)
 		.eq('id', categoryId)
 		.single();

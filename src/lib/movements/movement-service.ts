@@ -1,7 +1,8 @@
 import { supabase } from '$lib/supabase/client';
 import { movementTypes, type Movement, type MovementInput, type MovementServiceResult } from './types';
 
-const movementSelect = 'id, user_id, account_id, type, amount, occurred_on, description, created_at';
+const movementSelect =
+	'id, user_id, account_id, type, category_id, amount, occurred_on, description, created_at';
 
 export async function listMovements(): Promise<MovementServiceResult<Movement[]>> {
 	const { data, error } = await supabase
@@ -34,6 +35,7 @@ export async function createMovement(
 			user_id: userData.user.id,
 			account_id: normalizedInput.account_id,
 			type: normalizedInput.type,
+			category_id: normalizedInput.category_id,
 			amount: normalizedInput.amount,
 			occurred_on: normalizedInput.occurred_on,
 			description: normalizedInput.description
@@ -63,6 +65,7 @@ export async function updateMovement(
 		.update({
 			account_id: normalizedInput.account_id,
 			type: normalizedInput.type,
+			category_id: normalizedInput.category_id,
 			amount: normalizedInput.amount,
 			occurred_on: normalizedInput.occurred_on,
 			description: normalizedInput.description
@@ -99,15 +102,17 @@ export async function deleteMovement(movementId: number): Promise<MovementServic
 	return { data: null, error: null };
 }
 
-type MovementRow = Omit<Movement, 'id' | 'account_id' | 'amount'> & {
+type MovementRow = Omit<Movement, 'id' | 'account_id' | 'category_id' | 'amount'> & {
 	id: number | string;
 	account_id: number | string;
+	category_id: number | string;
 	amount: string | number;
 };
 
 type NormalizedMovementInput = {
 	account_id: number;
 	type: MovementInput['type'];
+	category_id: number;
 	amount: string;
 	occurred_on: string;
 	description: string | null;
@@ -118,6 +123,7 @@ function normalizeMovement(row: MovementRow): Movement {
 		...row,
 		id: Number(row.id),
 		account_id: Number(row.account_id),
+		category_id: Number(row.category_id),
 		amount: String(row.amount)
 	};
 }
@@ -133,6 +139,10 @@ function normalizeMovementInput(
 		return { error: 'Seleccioná un tipo de movimiento válido.' };
 	}
 
+	if (!Number.isInteger(input.categoryId) || input.categoryId <= 0) {
+		return { error: 'Seleccioná una categoría válida.' };
+	}
+
 	if (!isValidAmount(input.amount)) {
 		return { error: 'El importe debe ser mayor que cero y tener hasta dos decimales.' };
 	}
@@ -146,6 +156,7 @@ function normalizeMovementInput(
 	return {
 		account_id: input.accountId,
 		type: input.type,
+		category_id: input.categoryId,
 		amount: normalizeAmount(input.amount),
 		occurred_on: input.occurredOn,
 		description: description || null
@@ -197,6 +208,12 @@ function translateMovementError(error: { code?: string; message?: string }, acti
 	}
 	if (message.includes('MOVEMENT_ACCOUNT_NOT_FOUND') || message.includes('movements_account_user_fkey')) {
 		return 'Seleccioná una cuenta válida.';
+	}
+	if (message.includes('MOVEMENT_CATEGORY_ARCHIVED')) {
+		return 'No podés usar una categoría archivada para este movimiento.';
+	}
+	if (message.includes('MOVEMENT_CATEGORY_NOT_FOUND') || message.includes('movements_category_user_type_fkey')) {
+		return 'Seleccioná una categoría válida para el tipo de movimiento.';
 	}
 
 	return `No se pudo ${action} el movimiento. Intentá nuevamente.`;
