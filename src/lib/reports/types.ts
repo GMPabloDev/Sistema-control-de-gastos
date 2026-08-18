@@ -15,6 +15,33 @@ export type ReportPeriod = {
 	endDate: string;
 };
 
+export type DecimalAmount = string;
+
+export type ComparisonPeriods = {
+	current: ReportPeriod;
+	previous: ReportPeriod;
+};
+
+export type ComparisonDirection = 'up' | 'down' | 'same' | 'unavailable';
+
+export type MetricComparison = {
+	current: DecimalAmount;
+	previous: DecimalAmount;
+	difference: DecimalAmount;
+	percentage: string | null;
+	direction: ComparisonDirection;
+};
+
+export type CurrencyComparison = {
+	currency: Currency;
+	metrics: Record<ReportMetric, MetricComparison>;
+};
+
+export type FinancialReportComparison = {
+	periods: ComparisonPeriods;
+	currencies: CurrencyComparison[];
+};
+
 export type FinancialReportRow = {
 	section: ReportSection;
 	currency: Currency;
@@ -22,14 +49,14 @@ export type FinancialReportRow = {
 	category_id: number | null;
 	category_name: string | null;
 	month_start: string | null;
-	amount: string;
+	amount: DecimalAmount;
 };
 
 export type FinancialSummary = {
 	currency: Currency;
-	income: string;
-	expense: string;
-	net: string;
+	income: DecimalAmount;
+	expense: DecimalAmount;
+	net: DecimalAmount;
 };
 
 export type CategoryBreakdown = {
@@ -37,21 +64,44 @@ export type CategoryBreakdown = {
 	metric: CategoryReportMetric;
 	categoryId: number;
 	categoryName: string;
-	amount: string;
+	amount: DecimalAmount;
 };
 
 export type MonthlyTrendPoint = {
 	currency: Currency;
 	monthStart: string;
-	income: string;
-	expense: string;
-	net: string;
+	income: DecimalAmount;
+	expense: DecimalAmount;
+	net: DecimalAmount;
 };
 
 export type FinancialReport = {
 	summaries: FinancialSummary[];
 	categories: CategoryBreakdown[];
 	monthly: MonthlyTrendPoint[];
+};
+
+export type CategoryBarItem = {
+	categoryId: number;
+	categoryName: string;
+	metric: CategoryReportMetric;
+	amount: DecimalAmount;
+	share: string;
+	rank: number;
+};
+
+export type TrendChartModel = {
+	currency: Currency;
+	points: MonthlyTrendPoint[];
+	series: {
+		metric: ReportMetric;
+		label: string;
+	}[];
+};
+
+export type ReportViewState = {
+	selectedCurrency: Currency | null;
+	showTrendData: boolean;
 };
 
 export type ReportServiceResult<T> = {

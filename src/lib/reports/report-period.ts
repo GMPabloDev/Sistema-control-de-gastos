@@ -30,6 +30,19 @@ export function getReportPeriod(preset: ReportPreset, referenceDate = new Date()
 	};
 }
 
+export function getPreviousEquivalentPeriod(period: ReportPeriod): ReportPeriod {
+	const currentStart = parseLocalDate(period.startDate);
+	const currentEnd = parseLocalDate(period.endDate);
+	const durationDays = getCalendarDayDifference(currentStart, currentEnd) + 1;
+	const previousEnd = addLocalDays(currentStart, -1);
+	const previousStart = addLocalDays(previousEnd, 1 - durationDays);
+
+	return {
+		startDate: formatLocalDate(previousStart),
+		endDate: formatLocalDate(previousEnd)
+	};
+}
+
 export function createCustomReportPeriod(startDate: string, endDate: string): ReportPeriodResult {
 	const period = { startDate, endDate };
 	const error = validateReportPeriod(period);
@@ -65,6 +78,23 @@ function isValidIsoDate(value: string): boolean {
 
 	const parsed = new Date(`${value}T00:00:00Z`);
 	return !Number.isNaN(parsed.valueOf()) && parsed.toISOString().slice(0, 10) === value;
+}
+
+function parseLocalDate(value: string): Date {
+	const [year, month, day] = value.split('-').map(Number);
+	return new Date(year, month - 1, day);
+}
+
+function addLocalDays(date: Date, days: number): Date {
+	const result = new Date(date);
+	result.setDate(result.getDate() + days);
+	return result;
+}
+
+function getCalendarDayDifference(start: Date, end: Date): number {
+	const startUtc = Date.UTC(start.getFullYear(), start.getMonth(), start.getDate());
+	const endUtc = Date.UTC(end.getFullYear(), end.getMonth(), end.getDate());
+	return Math.round((endUtc - startUtc) / 86_400_000);
 }
 
 function formatLocalDate(date: Date): string {
