@@ -43,6 +43,7 @@
 				<a href="/transfers" aria-current={page.url.pathname === '/transfers' ? 'page' : undefined}>Transferencias</a>
 				<a href="/categories" aria-current={page.url.pathname === '/categories' ? 'page' : undefined}>Categorías</a>
 				<a href="/payment-channels" aria-current={page.url.pathname === '/payment-channels' ? 'page' : undefined}>Canales de pago</a>
+				<a href="/reports" aria-current={page.url.pathname === '/reports' ? 'page' : undefined}>Reportes</a>
 			</nav>
 
 			<div class="app-header-actions">

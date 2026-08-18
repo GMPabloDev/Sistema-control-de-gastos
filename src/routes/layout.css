@@ -831,6 +831,268 @@ textarea {
 	overflow-wrap: anywhere;
 }
 
+.reports-page {
+	width: min(100%, 72rem);
+	margin: 0 auto;
+	padding: 2rem 1.5rem 3rem;
+}
+
+.report-panel {
+	padding: 1.5rem;
+	border: 1px solid #2b3a4f;
+	border-radius: 1rem;
+	background: rgb(20 27 38 / 94%);
+}
+
+.report-filters {
+	display: grid;
+	gap: 1.25rem;
+	margin-bottom: 1.5rem;
+}
+
+.report-filters .section-heading {
+	margin-bottom: 0;
+}
+
+.report-filter-grid {
+	display: grid;
+	grid-template-columns: minmax(12rem, 16rem) minmax(0, 1fr);
+	align-items: end;
+	gap: 1rem;
+}
+
+.report-custom-period {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
+	align-items: end;
+	gap: 1rem;
+}
+
+.report-custom-period button {
+	white-space: nowrap;
+}
+
+.report-effective-period {
+	margin: 0;
+	color: #cbd5e1;
+	font-size: 0.9rem;
+}
+
+.report-effective-period strong {
+	color: #f8fafc;
+}
+
+.report-state {
+	padding: 3rem 0;
+}
+
+.report-state-block {
+	justify-items: center;
+	padding: 3rem 0;
+}
+
+.report-empty-state {
+	margin: 1.5rem 0 0;
+}
+
+.report-currencies {
+	display: grid;
+	gap: 2rem;
+}
+
+.currency-report {
+	display: grid;
+	gap: 1rem;
+}
+
+.currency-report-heading {
+	display: flex;
+	align-items: end;
+	justify-content: space-between;
+	gap: 1rem;
+}
+
+.currency-report-heading .eyebrow {
+	margin-bottom: 0.35rem;
+}
+
+.currency-report-heading h2 {
+	margin: 0;
+	color: #f8fafc;
+	font-size: 1.5rem;
+}
+
+.currency-report-heading .muted-text {
+	margin: 0;
+	text-align: right;
+}
+
+.report-summary-grid {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 1rem;
+}
+
+.report-metric-card {
+	display: grid;
+	gap: 0.75rem;
+	padding: 1rem;
+	border: 1px solid #33465f;
+	border-radius: 0.75rem;
+	background: #182231;
+}
+
+.report-metric-card h3 {
+	margin: 0;
+	color: #a8b4c5;
+	font-size: 0.85rem;
+	font-weight: 700;
+}
+
+.report-metric-card strong {
+	color: #f8fafc;
+	font-size: 1.25rem;
+	font-variant-numeric: tabular-nums;
+}
+
+.report-metric-income strong {
+	color: #86efac;
+}
+
+.report-metric-expense strong {
+	color: #fca5a5;
+}
+
+.report-metric-net strong {
+	color: #bae6fd;
+}
+
+.report-negative {
+	color: #fca5a5 !important;
+}
+
+.report-detail-grid {
+	display: grid;
+	grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+	align-items: start;
+	gap: 1rem;
+}
+
+.report-panel .section-heading {
+	margin-bottom: 1rem;
+}
+
+.report-panel .section-heading h3 {
+	margin: 0;
+	color: #f8fafc;
+	font-size: 1.1rem;
+}
+
+.report-panel .section-heading .muted-text {
+	margin-top: 0.4rem;
+	font-size: 0.85rem;
+}
+
+.category-breakdown-grid {
+	display: grid;
+	gap: 1rem;
+}
+
+.category-breakdown {
+	display: grid;
+	gap: 0.6rem;
+}
+
+.category-breakdown h4 {
+	margin: 0;
+	color: #d8e0eb;
+	font-size: 0.9rem;
+}
+
+.report-list {
+	display: grid;
+	gap: 0.5rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.report-list li {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 1rem;
+	padding-bottom: 0.5rem;
+	border-bottom: 1px solid #2b3a4f;
+	color: #cbd5e1;
+}
+
+.report-list li:last-child {
+	padding-bottom: 0;
+	border-bottom: 0;
+}
+
+.report-list strong {
+	flex-shrink: 0;
+	color: #f8fafc;
+	font-variant-numeric: tabular-nums;
+}
+
+.monthly-table-wrapper {
+	width: 100%;
+}
+
+.monthly-table {
+	width: 100%;
+	border-collapse: collapse;
+	color: #cbd5e1;
+	font-size: 0.85rem;
+	font-variant-numeric: tabular-nums;
+	text-align: right;
+}
+
+.monthly-table th,
+.monthly-table td {
+	padding: 0.65rem 0.4rem;
+	border-bottom: 1px solid #2b3a4f;
+	word-break: break-word;
+}
+
+.monthly-table th:first-child,
+.monthly-table td:first-child {
+	padding-left: 0;
+	text-align: left;
+}
+
+.monthly-table th:last-child,
+.monthly-table td:last-child {
+	padding-right: 0;
+}
+
+.monthly-table thead th {
+	color: #a8b4c5;
+	font-size: 0.75rem;
+	font-weight: 700;
+}
+
+.monthly-table tbody th {
+	color: #f8fafc;
+	font-weight: 700;
+	text-transform: capitalize;
+}
+
+.sr-only {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	margin: -1px;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	white-space: nowrap;
+	border: 0;
+}
+
 @media (max-width: 48rem) {
 	.accounts-header {
 		flex-direction: column;
@@ -843,7 +1105,12 @@ textarea {
 	.accounts-content,
 	.movements-content,
 	.transfers-content,
-	.payment-channels-content {
+	.payment-channels-content,
+	.report-detail-grid {
+		grid-template-columns: 1fr;
+	}
+
+	.report-filter-grid {
 		grid-template-columns: 1fr;
 	}
 }
@@ -857,7 +1124,8 @@ textarea {
 	.accounts-page,
 	.movements-page,
 	.transfers-page,
-	.payment-channels-page {
+	.payment-channels-page,
+	.reports-page {
 		padding: 1.5rem 1rem 2rem;
 	}
 
@@ -873,6 +1141,20 @@ textarea {
 
 	.form-grid {
 		grid-template-columns: 1fr;
+	}
+
+	.report-custom-period,
+	.report-summary-grid {
+		grid-template-columns: 1fr;
+	}
+
+	.currency-report-heading {
+		align-items: flex-start;
+		flex-direction: column;
+	}
+
+	.currency-report-heading .muted-text {
+		text-align: left;
 	}
 
 	.account-card-content {
