@@ -14,6 +14,7 @@ export type Account = {
 	current_balance: string;
 	movement_count: number;
 	transfer_count: number;
+	payment_channel_count: number;
 	is_archived: boolean;
 	created_at: string;
 };

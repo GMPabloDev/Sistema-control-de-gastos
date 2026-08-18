@@ -2,7 +2,7 @@ import { supabase } from '$lib/supabase/client';
 import { accountTypes, currencies, type Account, type AccountInput, type AccountServiceResult } from './types';
 
 const accountSelect =
-	'id, user_id, name, type, currency, opening_balance, current_balance, movement_count, transfer_count, is_archived, created_at';
+	'id, user_id, name, type, currency, opening_balance, current_balance, movement_count, transfer_count, payment_channel_count, is_archived, created_at';
 const accountWriteSelect = 'id';
 
 export async function listAccounts(): Promise<AccountServiceResult<Account[]>> {
@@ -101,6 +101,9 @@ export async function deleteAccount(accountId: number): Promise<AccountServiceRe
 		.single();
 
 	if (error || !data) {
+		if (isAccountWithPaymentChannelsError(error)) {
+			return { data: null, error: 'No se puede eliminar una cuenta que tiene canales de pago vinculados.' };
+		}
 		if (isAccountWithMovementsError(error)) {
 			return { data: null, error: 'No se puede eliminar una cuenta que tiene historial financiero.' };
 		}
@@ -111,11 +114,15 @@ export async function deleteAccount(accountId: number): Promise<AccountServiceRe
 	return { data: null, error: null };
 }
 
-type AccountRow = Omit<Account, 'opening_balance' | 'current_balance' | 'movement_count' | 'transfer_count'> & {
+type AccountRow = Omit<
+	Account,
+	'opening_balance' | 'current_balance' | 'movement_count' | 'transfer_count' | 'payment_channel_count'
+> & {
 	opening_balance: string | number;
 	current_balance: string | number;
 	movement_count: number | string;
 	transfer_count: number | string;
+	payment_channel_count: number | string;
 };
 
 function normalizeAccount(row: AccountRow): Account {
@@ -124,7 +131,8 @@ function normalizeAccount(row: AccountRow): Account {
 		opening_balance: String(row.opening_balance),
 		current_balance: String(row.current_balance),
 		movement_count: Number(row.movement_count),
-		transfer_count: Number(row.transfer_count)
+		transfer_count: Number(row.transfer_count),
+		payment_channel_count: Number(row.payment_channel_count)
 	};
 }
 
@@ -153,6 +161,10 @@ function isAccountWithMovementsError(error: { code?: string; message?: string } 
 	return error?.message?.includes('ACCOUNT_HAS_MOVEMENTS') || error?.message?.includes('movements_account_user_fkey');
 }
 
+function isAccountWithPaymentChannelsError(error: { code?: string; message?: string } | null) {
+	return error?.message?.includes('ACCOUNT_HAS_PAYMENT_CHANNELS');
+}
+
 function translateAccountMutationError(
 	error: { code?: string; message?: string },
 	action: string
@@ -161,6 +173,12 @@ function translateAccountMutationError(
 		return action === 'actualizar'
 			? 'Ya existe otra cuenta con ese nombre y moneda.'
 			: 'Ya existe una cuenta con ese nombre y moneda.';
+	}
+
+	if (isAccountWithPaymentChannelsError(error)) {
+		return action === 'eliminar'
+			? 'No se puede eliminar una cuenta que tiene canales de pago vinculados.'
+			: 'No se puede cambiar una cuenta a efectivo mientras tiene canales de pago vinculados.';
 	}
 
 	if (isAccountWithMovementsError(error)) {

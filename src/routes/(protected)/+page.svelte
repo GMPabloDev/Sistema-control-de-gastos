@@ -190,6 +190,10 @@
 		return account.movement_count + account.transfer_count > 0;
 	}
 
+	function hasPaymentChannels(account: Account) {
+		return account.payment_channel_count > 0;
+	}
+
 	function formatBalance(value: string) {
 		const [whole, decimals = ''] = value.split('.');
 		return `${whole}.${decimals.padEnd(2, '0')}`;
@@ -225,7 +229,7 @@
 				<div class="form-grid">
 					<div class="form-field">
 						<label for={`edit-type-${account.id}`}>Tipo</label>
-						<select id={`edit-type-${account.id}`} bind:value={editingForm.type}>
+						<select id={`edit-type-${account.id}`} bind:value={editingForm.type} disabled={hasPaymentChannels(account) || mutatingId !== null}>
 							{#each accountTypes as type}
 								<option value={type}>{type === 'cash' ? 'Efectivo' : 'Banco'}</option>
 							{/each}
@@ -261,6 +265,9 @@
 				{#if hasFinancialHistory(account)}
 					<p class="account-protection-note">Esta cuenta tiene historial financiero. La moneda y el saldo inicial están protegidos.</p>
 				{/if}
+				{#if hasPaymentChannels(account)}
+					<p class="account-protection-note">Tiene {account.payment_channel_count} canal{account.payment_channel_count === 1 ? '' : 'es'} de pago. El tipo y la eliminación están protegidos.</p>
+				{/if}
 
 				{#if editingError}
 					<p class="inline-error" role="alert">{editingError}</p>
@@ -287,6 +294,9 @@
 						{#if hasFinancialHistory(account)}
 							<span class="account-status-badge"><span aria-hidden="true">●</span> Con historial</span>
 						{/if}
+						{#if hasPaymentChannels(account)}
+							<span class="account-status-badge"><span aria-hidden="true">●</span> {account.payment_channel_count} canal{account.payment_channel_count === 1 ? '' : 'es'}</span>
+						{/if}
 					</div>
 				</div>
 				<div class="account-balance">
@@ -302,7 +312,7 @@
 				<button class="secondary-button compact-button" type="button" onclick={() => void handleArchive(account)} disabled={mutatingId !== null}>
 					{account.is_archived ? 'Reactivar' : 'Archivar'}
 				</button>
-				{#if !hasFinancialHistory(account)}
+				{#if !hasFinancialHistory(account) && !hasPaymentChannels(account)}
 					<button class="danger-button compact-button" type="button" onclick={() => openDeleteDialog(account)} disabled={mutatingId !== null}>
 						Eliminar
 					</button>

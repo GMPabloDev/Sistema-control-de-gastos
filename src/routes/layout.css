@@ -715,13 +715,15 @@ textarea {
 	overflow-wrap: anywhere;
 }
 
-.transfers-page {
+.transfers-page,
+.payment-channels-page {
 	width: min(100%, 72rem);
 	margin: 0 auto;
 	padding: 2rem 1.5rem 3rem;
 }
 
-.transfers-content {
+.transfers-content,
+.payment-channels-content {
 	display: grid;
 	grid-template-columns: minmax(16rem, 20rem) minmax(0, 1fr);
 	align-items: start;
@@ -731,6 +733,11 @@ textarea {
 .transfer-form,
 .transfer-edit-form {
 	gap: 1rem;
+}
+
+.payment-channel-account {
+	color: #cbd5e1;
+	font-size: 0.9rem;
 }
 
 .transfer-list {
@@ -834,7 +841,8 @@ textarea {
 
 	.accounts-content,
 	.movements-content,
-	.transfers-content {
+	.transfers-content,
+	.payment-channels-content {
 		grid-template-columns: 1fr;
 	}
 }
@@ -847,7 +855,8 @@ textarea {
 
 	.accounts-page,
 	.movements-page,
-	.transfers-page {
+	.transfers-page,
+	.payment-channels-page {
 		padding: 1.5rem 1rem 2rem;
 	}
 
