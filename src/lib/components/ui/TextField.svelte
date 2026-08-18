@@ -156,7 +156,7 @@
 		position: absolute;
 		top: 50%;
 		right: var(--space-2);
-		min-height: 2.25rem;
+		min-height: var(--touch-target-min);
 		padding: var(--space-2);
 		transform: translateY(-50%);
 		border: 0;

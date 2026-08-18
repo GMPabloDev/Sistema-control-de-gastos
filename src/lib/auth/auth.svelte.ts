@@ -33,12 +33,12 @@ export const auth = {
 
 	async signIn(email: string, password: string) {
 		const { error } = await supabase.auth.signInWithPassword({ email, password });
-		return error ? 'No se pudo iniciar sesión. Verificá tus credenciales e intentá nuevamente.' : null;
+		return error ? 'No se pudo iniciar sesión. Verifica tus credenciales e inténtalo nuevamente.' : null;
 	},
 
 	async signOut() {
 		const { error } = await supabase.auth.signOut({ scope: 'local' });
-		return error ? 'No se pudo cerrar la sesión. Intentá nuevamente.' : null;
+		return error ? 'No se pudo cerrar la sesión. Inténtalo nuevamente.' : null;
 	},
 
 	destroy() {

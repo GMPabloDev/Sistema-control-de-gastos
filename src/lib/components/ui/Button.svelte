@@ -86,7 +86,7 @@
 	}
 
 	.ui-button--primary {
-		color: #1f180a;
+		color: var(--color-on-accent);
 		background: var(--color-accent);
 	}
 

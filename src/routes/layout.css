@@ -22,6 +22,7 @@
 	--color-income: #91b99a;
 	--color-expense: #df8c7d;
 	--color-focus: #f5d58d;
+	--color-on-accent: #1f180a;
 
 	--space-1: 0.25rem;
 	--space-2: 0.5rem;
@@ -86,6 +87,11 @@ button:focus-visible,
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible {
+	outline: 3px solid var(--color-focus);
+	outline-offset: 2px;
+}
+
+a:focus-visible {
 	outline: 3px solid var(--color-focus);
 	outline-offset: 2px;
 }
@@ -680,61 +686,6 @@ textarea {
 	display: grid;
 	justify-items: start;
 	gap: 1rem;
-}
-
-.app-layout {
-	min-height: 100vh;
-}
-
-.app-header {
-	display: flex;
-	align-items: center;
-	gap: 1.5rem;
-	width: min(calc(100% - 3rem), 72rem);
-	margin: 0 auto;
-	padding: 1.25rem 0;
-	border-bottom: 1px solid #2b3a4f;
-}
-
-.app-brand {
-	color: #7dd3fc;
-	font-size: 1.1rem;
-	font-weight: 800;
-	text-decoration: none;
-}
-
-.app-nav {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 0.35rem;
-}
-
-.app-nav a {
-	padding: 0.5rem 0.7rem;
-	border-radius: 0.4rem;
-	color: #a8b4c5;
-	font-size: 0.9rem;
-	font-weight: 700;
-	text-decoration: none;
-}
-
-.app-nav a:hover,
-.app-nav a[aria-current='page'] {
-	color: #f8fafc;
-	background: #26364b;
-}
-
-.app-header-actions {
-	display: flex;
-	align-items: center;
-	justify-content: flex-end;
-	gap: 0.75rem;
-	margin-left: auto;
-}
-
-.app-header-error {
-	width: min(calc(100% - 3rem), 72rem);
-	margin: 1rem auto 0;
 }
 
 .movements-page {
@@ -1399,22 +1350,6 @@ textarea {
 		align-self: flex-end;
 	}
 
-	.app-header {
-		align-items: stretch;
-		flex-direction: column;
-		gap: 1rem;
-	}
-
-	.app-nav,
-	.app-header-actions {
-		width: 100%;
-	}
-
-	.app-header-actions {
-		align-items: stretch;
-		flex-direction: column;
-	}
-
 	.movement-card-header,
 	.transfer-card-header {
 		align-items: flex-start;
@@ -1430,7 +1365,7 @@ textarea {
 	padding: var(--space-3) var(--space-4);
 	transform: translateY(-200%);
 	border-radius: var(--radius-sm);
-	color: #1f180a;
+	color: var(--color-on-accent);
 	background: var(--color-accent);
 	font-weight: 700;
 	text-decoration: none;
