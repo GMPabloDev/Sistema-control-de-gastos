@@ -1223,6 +1223,111 @@ textarea {
 	border: 0;
 }
 
+/* Report and dashboard layout tokens. The account CRUD keeps its existing surface styles. */
+.reports-page,
+.report-panel,
+.dashboard-panel {
+	color: var(--color-text);
+}
+
+.reports-page {
+	padding: var(--space-8) var(--space-6) var(--space-12);
+}
+
+.report-panel,
+.dashboard-panel {
+	border-color: var(--color-border);
+	background: var(--color-surface);
+	box-shadow: 0 1.25rem 3rem rgb(0 0 0 / 18%);
+}
+
+.dashboard-panel {
+	display: grid;
+	gap: var(--space-6);
+	margin-bottom: var(--space-6);
+}
+
+.report-filters {
+	margin-bottom: var(--space-6);
+}
+
+.report-effective-period {
+	color: var(--color-text-muted);
+}
+
+.report-effective-period + .report-effective-period {
+	margin-top: calc(var(--space-2) * -1);
+}
+
+.report-effective-period strong {
+	color: var(--color-text);
+}
+
+.report-analysis-toolbar,
+.dashboard-toolbar {
+	display: flex;
+	justify-content: flex-end;
+	margin-bottom: var(--space-4);
+}
+
+.dashboard-toolbar {
+	margin-bottom: 0;
+}
+
+.dashboard-summary-grid {
+	margin-bottom: var(--space-2);
+}
+
+.dashboard-detail-grid {
+	display: grid;
+	grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+	align-items: start;
+	gap: var(--space-4);
+}
+
+.report-detail-grid {
+	grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+	gap: var(--space-4);
+}
+
+.report-partial-error {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--space-4);
+	padding: var(--space-3) var(--space-4);
+	border: 1px solid color-mix(in srgb, var(--color-accent) 45%, var(--color-border));
+	border-radius: var(--radius-md);
+	color: var(--color-text-muted);
+	background: color-mix(in srgb, var(--color-accent) 8%, var(--color-surface));
+}
+
+.report-partial-error p {
+	margin: 0;
+	line-height: 1.45;
+}
+
+.report-partial-error .secondary-button {
+	flex-shrink: 0;
+}
+
+.report-filters select,
+.report-filters input {
+	border-color: var(--color-border);
+	color: var(--color-text);
+	background: var(--color-surface-raised);
+}
+
+.report-filters .muted-text,
+.currency-report-heading .muted-text {
+	color: var(--color-text-muted);
+}
+
+.currency-report-heading h2,
+.report-panel .section-heading h3 {
+	color: var(--color-text);
+}
+
 @media (max-width: 48rem) {
 	.login-shell {
 		grid-template-columns: 1fr;
@@ -1256,7 +1361,8 @@ textarea {
 	.movements-content,
 	.transfers-content,
 	.payment-channels-content,
-	.report-detail-grid {
+	.report-detail-grid,
+	.dashboard-detail-grid {
 		grid-template-columns: 1fr;
 	}
 
@@ -1314,6 +1420,16 @@ textarea {
 		grid-template-columns: 1fr;
 	}
 
+	.report-analysis-toolbar,
+	.dashboard-toolbar {
+		justify-content: flex-start;
+	}
+
+	.report-partial-error {
+		align-items: flex-start;
+		flex-direction: column;
+	}
+
 	.currency-report-heading,
 	.summary-heading {
 		align-items: flex-start;
@@ -1321,6 +1437,20 @@ textarea {
 	}
 
 	.summary-heading .secondary-button {
+		width: 100%;
+	}
+
+	.report-analysis-toolbar,
+	.dashboard-toolbar {
+		width: 100%;
+	}
+
+	.report-analysis-toolbar .report-currency-selector,
+	.dashboard-toolbar .report-currency-selector {
+		width: 100%;
+	}
+
+	.report-partial-error .secondary-button {
 		width: 100%;
 	}
 

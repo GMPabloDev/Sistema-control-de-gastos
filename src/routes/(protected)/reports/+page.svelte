@@ -163,7 +163,7 @@
 
 		const result = createCustomReportPeriod(customStartDate, customEndDate);
 		if (result.error || !result.data) {
-			periodError = result.error ?? 'Ingresá un rango de fechas válido.';
+			periodError = result.error ?? 'Ingresa un rango de fechas válido.';
 			return;
 		}
 
@@ -172,7 +172,7 @@
 	}
 
 	function formatPeriodDate(value: string) {
-		return new Intl.DateTimeFormat('es-AR', {
+		return new Intl.DateTimeFormat('es-PE', {
 			day: 'numeric',
 			month: 'long',
 			year: 'numeric',
@@ -190,14 +190,14 @@
 		<div>
 			<p class="eyebrow">Análisis financiero</p>
 			<h1>Reportes</h1>
-			<p class="muted-text">Consultá ingresos, gastos y resultado neto sin mezclar monedas ni transferencias.</p>
+			<p class="muted-text">Consulta ingresos, gastos y resultado neto sin mezclar monedas ni transferencias.</p>
 		</div>
 	</header>
 
 	<section class="report-panel report-filters" aria-labelledby="report-filters-title">
 		<div class="section-heading">
 			<h2 id="report-filters-title">Período</h2>
-			<p class="muted-text">Elegí un período predefinido o indicá fechas inclusivas.</p>
+			<p class="muted-text">Elige un período predefinido o indica fechas inclusivas.</p>
 		</div>
 
 		<div class="report-filter-grid">

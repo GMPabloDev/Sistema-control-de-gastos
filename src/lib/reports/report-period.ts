@@ -51,7 +51,7 @@ export function createCustomReportPeriod(startDate: string, endDate: string): Re
 
 export function validateReportPeriod(period: ReportPeriod, referenceDate = new Date()): string | null {
 	if (!isValidIsoDate(period.startDate) || !isValidIsoDate(period.endDate)) {
-		return 'Ingresá un rango de fechas válido.';
+		return 'Ingresa un rango de fechas válido.';
 	}
 
 	if (period.startDate > period.endDate) {

@@ -130,7 +130,7 @@ async function loadFinancialReport(period: ReportPeriod): Promise<ReportServiceR
 
 		return { data: buildFinancialReport(rows), error: null };
 	} catch {
-		return { data: null, error: 'No se pudo cargar el reporte. Intentá nuevamente.' };
+		return { data: null, error: 'No se pudo cargar el reporte. Inténtalo nuevamente.' };
 	}
 }
 
@@ -267,7 +267,7 @@ function translateReportError(error: { message?: string }): string {
 	const message = error.message ?? '';
 
 	if (message.includes('FINANCIAL_REPORT_DATES_REQUIRED')) {
-		return 'Ingresá un rango de fechas válido.';
+		return 'Ingresa un rango de fechas válido.';
 	}
 	if (message.includes('FINANCIAL_REPORT_RANGE_INVALID')) {
 		return 'La fecha inicial no puede ser posterior a la fecha final.';
@@ -276,5 +276,5 @@ function translateReportError(error: { message?: string }): string {
 		return 'La fecha final no puede ser futura.';
 	}
 
-	return 'No se pudo cargar el reporte. Intentá nuevamente.';
+	return 'No se pudo cargar el reporte. Inténtalo nuevamente.';
 }

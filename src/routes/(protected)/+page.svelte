@@ -1,5 +1,10 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import CurrencySelector from '$lib/components/reports/CurrencySelector.svelte';
+	import CategoryBarList from '$lib/components/reports/CategoryBarList.svelte';
+	import MetricComparisonCard from '$lib/components/reports/MetricComparisonCard.svelte';
+	import TrendChart from '$lib/components/reports/TrendChart.svelte';
+	import TrendDataTable from '$lib/components/reports/TrendDataTable.svelte';
 	import {
 		createAccount,
 		deleteAccount,
@@ -14,9 +19,21 @@
 		type AccountInput,
 		type Currency
 	} from '$lib/accounts/types';
-	import { getReportPeriod } from '$lib/reports/report-period';
-	import { getFinancialReport } from '$lib/reports/report-service';
-	import type { FinancialReport, ReportMetric } from '$lib/reports/types';
+	import {
+		getDashboardReports,
+		getFinancialReport,
+		type DashboardReportLoad
+	} from '$lib/reports/report-service';
+	import {
+		buildCategoryBarItems,
+		buildFinancialReportComparison,
+		buildUnavailableFinancialReportComparison
+	} from '$lib/reports/report-comparison';
+	import type {
+		CurrencyComparison,
+		FinancialReportComparison,
+		ReportMetric
+	} from '$lib/reports/types';
 
 	let accounts = $state<Account[]>([]);
 	let loading = $state(true);
@@ -32,9 +49,13 @@
 	let deleteDialog = $state<HTMLDialogElement | null>(null);
 	let accountPendingDelete = $state<Account | null>(null);
 	let form = $state<AccountInput>(createEmptyForm());
-	let summaryReport = $state<FinancialReport | null>(null);
-	let summaryLoading = $state(true);
-	let summaryError = $state<string | null>(null);
+	let dashboardLoad = $state<DashboardReportLoad | null>(null);
+	let dashboardLoading = $state(true);
+	let dashboardRetryingComparison = $state(false);
+	let dashboardRetryingTrend = $state(false);
+	let dashboardCurrency = $state<Currency | null>(null);
+	let dashboardShowTrendData = $state(false);
+	let dashboardRequestVersion = 0;
 	const summaryMetrics: { key: ReportMetric; label: string }[] = [
 		{ key: 'income', label: 'Ingresos' },
 		{ key: 'expense', label: 'Gastos' },
@@ -43,10 +64,65 @@
 
 	let activeAccounts = $derived(accounts.filter((account) => !account.is_archived));
 	let archivedAccounts = $derived(accounts.filter((account) => account.is_archived));
+	let dashboardCurrentReport = $derived(dashboardLoad?.current.data ?? null);
+	let dashboardCurrentError = $derived(dashboardLoad?.current.error ?? null);
+	let dashboardComparisonError = $derived(dashboardLoad?.previous.error ?? null);
+	let dashboardTrendError = $derived(dashboardLoad?.trend.error ?? null);
+	let dashboardComparison = $derived.by<FinancialReportComparison | null>(() => {
+		const current = dashboardLoad?.current.data;
+		if (!current || !dashboardLoad) return null;
+
+		const periods = {
+			current: dashboardLoad.currentPeriod,
+			previous: dashboardLoad.previousPeriod
+		};
+		return dashboardLoad.previous.data
+			? buildFinancialReportComparison(current, dashboardLoad.previous.data, periods)
+			: buildUnavailableFinancialReportComparison(current, periods);
+	});
+	let dashboardCurrencies = $derived(
+		currencies.filter((currency) => {
+			const inComparison = dashboardComparison?.currencies.some((item) => item.currency === currency);
+			const inTrend = dashboardLoad?.trend.data?.monthly.some((point) => point.currency === currency);
+			return inComparison || inTrend;
+		})
+	);
+	let dashboardSelectedComparison = $derived<CurrencyComparison | null>(
+		dashboardComparison?.currencies.find((item) => item.currency === dashboardCurrency) ?? null
+	);
+	let dashboardSelectedSummary = $derived(
+		dashboardCurrentReport?.summaries.find((summary) => summary.currency === dashboardCurrency) ?? null
+	);
+	let dashboardCategories = $derived(
+		dashboardCurrentReport?.categories.filter((category) => category.currency === dashboardCurrency) ?? []
+	);
+	let dashboardCategoryItems = $derived({
+		income: buildCategoryBarItems(
+			dashboardCategories.filter((category) => category.metric === 'income'),
+			dashboardSelectedSummary?.income ?? '0.00',
+		5
+		),
+		expense: buildCategoryBarItems(
+			dashboardCategories.filter((category) => category.metric === 'expense'),
+			dashboardSelectedSummary?.expense ?? '0.00',
+		5
+		)
+	});
+	let dashboardTrendModel = $derived(
+		dashboardLoad?.trend.data && dashboardCurrency
+			? {
+					currency: dashboardCurrency,
+					points: dashboardLoad.trend.data.monthly.filter(
+						(point) => point.currency === dashboardCurrency
+					),
+					series: summaryMetrics.map((metric) => ({ metric: metric.key, label: metric.label }))
+				}
+			: null
+	);
 
 	onMount(() => {
 		void loadAccounts();
-		void loadMonthlySummary();
+		void loadDashboard();
 	});
 
 	async function loadAccounts() {
@@ -64,19 +140,63 @@
 		loading = false;
 	}
 
-	async function loadMonthlySummary() {
-		summaryLoading = true;
-		summaryError = null;
-		summaryReport = null;
+	async function loadDashboard() {
+		const currentRequest = ++dashboardRequestVersion;
+		dashboardLoading = true;
+		dashboardLoad = null;
+		dashboardCurrency = null;
+		dashboardShowTrendData = false;
 
-		const result = await getFinancialReport(getReportPeriod('current-month'));
-		if (result.error) {
-			summaryError = result.error;
-		} else {
-			summaryReport = result.data;
+		const result = await getDashboardReports();
+		if (currentRequest !== dashboardRequestVersion) return;
+
+		dashboardLoad = result;
+		dashboardCurrency = chooseDashboardCurrency(result);
+		dashboardLoading = false;
+	}
+
+	async function retryDashboardComparison() {
+		if (!dashboardLoad || dashboardRetryingComparison) return;
+
+		const currentRequest = dashboardRequestVersion;
+		dashboardRetryingComparison = true;
+		const result = await getFinancialReport(dashboardLoad.previousPeriod);
+		if (currentRequest === dashboardRequestVersion && dashboardLoad) {
+			dashboardLoad = { ...dashboardLoad, previous: result };
 		}
+		dashboardRetryingComparison = false;
+	}
 
-		summaryLoading = false;
+	async function retryDashboardTrend() {
+		if (!dashboardLoad || dashboardRetryingTrend) return;
+
+		const currentRequest = dashboardRequestVersion;
+		dashboardRetryingTrend = true;
+		const result = await getFinancialReport(dashboardLoad.trendPeriod);
+		if (currentRequest === dashboardRequestVersion && dashboardLoad) {
+			dashboardLoad = { ...dashboardLoad, trend: result };
+		}
+		dashboardRetryingTrend = false;
+	}
+
+	function chooseDashboardCurrency(result: DashboardReportLoad): Currency | null {
+		const comparison = result.current.data
+			? result.previous.data
+			? buildFinancialReportComparison(result.current.data, result.previous.data, {
+					current: result.currentPeriod,
+					previous: result.previousPeriod
+				}).currencies
+			: buildUnavailableFinancialReportComparison(result.current.data, {
+					current: result.currentPeriod,
+					previous: result.previousPeriod
+				}).currencies
+			: [];
+		const options = currencies.filter(
+			(currency) => comparison.some((item) => item.currency === currency) ||
+				result.trend.data?.monthly.some((point) => point.currency === currency)
+		);
+
+		return options.includes('PEN') ? 'PEN' : options[0] ?? null;
 	}
 
 	async function handleCreate(event: SubmitEvent) {
@@ -224,23 +344,6 @@
 	function formatBalance(value: string) {
 		const [whole, decimals = ''] = value.split('.');
 		return `${whole}.${decimals.padEnd(2, '0')}`;
-	}
-
-	function formatSummaryAmount(currency: string, metric: ReportMetric, value: string) {
-		const isNegative = value.startsWith('-');
-		const isZero = /^-?0\.00$/.test(value);
-		const sign = metric === 'net' && !isZero ? (isNegative ? '−' : '+') : '';
-		const normalized = isNegative ? value.slice(1) : value;
-		const [whole, decimals = ''] = normalized.split('.');
-		return `${sign} ${currency} ${whole}.${decimals.padEnd(2, '0')}`.trim();
-	}
-
-	function isNegative(value: string) {
-		return value.startsWith('-');
-	}
-
-	function formatCurrentMonth() {
-		return new Intl.DateTimeFormat('es-AR', { month: 'long' }).format(new Date());
 	}
 
 	function handleCurrencyChange(event: Event) {
@@ -401,42 +504,103 @@
 </svelte:head>
 
 <main class="accounts-page">
-	<section class="accounts-panel monthly-summary-panel" aria-labelledby="monthly-summary-title">
+	<section class="accounts-panel monthly-summary-panel dashboard-panel" aria-labelledby="dashboard-title">
 		<div class="section-heading summary-heading">
 			<div>
-				<h2 id="monthly-summary-title">Resumen de {formatCurrentMonth()}</h2>
+				<p class="eyebrow">Dashboard financiero</p>
+				<h2 id="dashboard-title">Resumen del mes actual</h2>
 				<p class="muted-text">Ingresos, gastos y resultado neto desde el primer día del mes hasta hoy.</p>
 			</div>
 			<a class="secondary-button compact-button" href="/reports">Ver reportes</a>
 		</div>
 
-		{#if summaryLoading}
-			<p class="page-state" aria-live="polite">Cargando resumen…</p>
-		{:else if summaryError}
+		{#if dashboardLoading}
+			<p class="page-state" aria-live="polite">Cargando dashboard…</p>
+		{:else if dashboardCurrentError}
 			<div class="state-block">
-				<p class="error-message" role="alert">{summaryError}</p>
-				<button class="secondary-button" type="button" onclick={() => void loadMonthlySummary()}>Reintentar</button>
+				<p class="error-message" role="alert">{dashboardCurrentError}</p>
+				<button class="secondary-button" type="button" onclick={() => void loadDashboard()}>Reintentar dashboard</button>
 			</div>
-		{:else if !summaryReport || summaryReport.summaries.length === 0}
-			<p class="empty-state">No hay movimientos en el mes actual.</p>
 		{:else}
-			<div class="report-summary-grid" aria-label="Resumen mensual por moneda">
-				{#each summaryReport.summaries as summary}
-					<div class="monthly-summary-currency" aria-labelledby={`monthly-summary-${summary.currency}`}>
-						<h3 id={`monthly-summary-${summary.currency}`}>{summary.currency}</h3>
-						<div class="report-summary-grid monthly-summary-metrics">
-							{#each summaryMetrics as metric}
-								<article class={`report-metric-card report-metric-${metric.key}`}>
-									<h4>{metric.label}</h4>
-									<strong class:report-negative={metric.key === 'net' && isNegative(summary[metric.key])}>
-										{formatSummaryAmount(summary.currency, metric.key, summary[metric.key])}
-									</strong>
-								</article>
-							{/each}
-						</div>
+			{#if dashboardCurrencies.length === 0}
+				<p class="empty-state">No hay movimientos para mostrar en el dashboard.</p>
+			{:else}
+				<div class="dashboard-toolbar">
+					<CurrencySelector
+						id="dashboard-currency"
+						options={dashboardCurrencies}
+						bind:value={dashboardCurrency}
+					/>
+				</div>
+
+				{#if dashboardSelectedComparison && dashboardCurrency}
+					<div class="report-summary-grid dashboard-summary-grid" aria-label={`Resumen mensual en ${dashboardCurrency}`}>
+						{#each summaryMetrics as metric}
+							<MetricComparisonCard
+								currency={dashboardCurrency}
+								metric={metric.key}
+								label={metric.label}
+								comparison={dashboardSelectedComparison.metrics[metric.key]}
+							/>
+						{/each}
 					</div>
-				{/each}
-			</div>
+
+					{#if dashboardComparisonError}
+						<div class="report-partial-error" role="status">
+							<p>No se pudo cargar el período de comparación. Se muestran los datos actuales sin referencia.</p>
+							<button class="secondary-button compact-button" type="button" onclick={() => void retryDashboardComparison()} disabled={dashboardRetryingComparison}>
+								{dashboardRetryingComparison ? 'Reintentando…' : 'Reintentar comparación'}
+							</button>
+						</div>
+					{/if}
+				{/if}
+
+				<div class="dashboard-detail-grid">
+					{#if dashboardCurrency}
+						<section class="report-panel" aria-label={`Principales categorías en ${dashboardCurrency}`}>
+							<CategoryBarList
+								currency={dashboardCurrency}
+								title="Principales ingresos"
+								description="Las cinco categorías con mayor ingreso del mes."
+								items={dashboardCategoryItems.income}
+								emptyLabel="Sin ingresos categorizados este mes."
+							/>
+							<CategoryBarList
+								currency={dashboardCurrency}
+								title="Principales gastos"
+								description="Las cinco categorías con mayor gasto del mes."
+								items={dashboardCategoryItems.expense}
+								emptyLabel="Sin gastos categorizados este mes."
+							/>
+						</section>
+					{/if}
+
+					<section class="report-panel" aria-label="Tendencia anual del dashboard">
+						{#if dashboardTrendError}
+							<div class="state-block">
+								<p class="error-message" role="alert">No se pudo cargar la tendencia anual.</p>
+								<button class="secondary-button" type="button" onclick={() => void retryDashboardTrend()} disabled={dashboardRetryingTrend}>
+									{dashboardRetryingTrend ? 'Reintentando…' : 'Reintentar tendencia'}
+								</button>
+							</div>
+						{:else if dashboardTrendModel && dashboardCurrency}
+							<TrendChart
+								id={`dashboard-trend-${dashboardCurrency}`}
+								title="Tendencia del año actual"
+								model={dashboardTrendModel}
+							/>
+							<TrendDataTable
+								id={`dashboard-trend-data-${dashboardCurrency}`}
+								currency={dashboardCurrency}
+								points={dashboardTrendModel.points}
+								bind:open={dashboardShowTrendData}
+							/>
+						{:else}
+							<p class="empty-state">No hay datos de tendencia para esta moneda.</p>
+						{/if}
+					</section>
+				</div>
+			{/if}
 		{/if}
 	</section>
 
