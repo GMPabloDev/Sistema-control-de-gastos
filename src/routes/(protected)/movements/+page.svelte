@@ -4,6 +4,8 @@
 	import type { Account } from '$lib/accounts/types';
 	import { listCategories } from '$lib/categories/category-service';
 	import type { Category } from '$lib/categories/types';
+	import { listPaymentChannels } from '$lib/payment-channels/payment-channel-service';
+	import type { PaymentChannel } from '$lib/payment-channels/types';
 	import {
 		createMovement,
 		deleteMovement,
@@ -21,6 +23,7 @@
 
 	let accounts = $state<Account[]>([]);
 	let categories = $state<Category[]>([]);
+	let paymentChannels = $state<PaymentChannel[]>([]);
 	let movements = $state<Movement[]>([]);
 	let loading = $state(true);
 	let loadError = $state<string | null>(null);
@@ -37,6 +40,9 @@
 	let form = $state<MovementInput>(createEmptyForm());
 
 	let activeAccounts = $derived(accounts.filter((account) => !account.is_archived));
+	let activePaymentChannels = $derived(
+		paymentChannels.filter((channel) => !channel.is_archived && isActiveBankAccount(channel.account_id))
+	);
 
 	onMount(() => {
 		void loadData();
@@ -46,20 +52,23 @@
 		loading = true;
 		loadError = null;
 
-		const [movementResult, accountResult, categoryResult] = await Promise.all([
+		const [movementResult, accountResult, categoryResult, paymentChannelResult] = await Promise.all([
 			listMovements(),
 			listAccounts(),
-			listCategories()
+			listCategories(),
+			listPaymentChannels()
 		]);
-		if (movementResult.error || accountResult.error || categoryResult.error) {
-			loadError = movementResult.error ?? accountResult.error ?? categoryResult.error;
+		if (movementResult.error || accountResult.error || categoryResult.error || paymentChannelResult.error) {
+			loadError = movementResult.error ?? accountResult.error ?? categoryResult.error ?? paymentChannelResult.error;
 			movements = [];
 			accounts = [];
 			categories = [];
+			paymentChannels = [];
 		} else {
 			movements = movementResult.data ?? [];
 			accounts = accountResult.data ?? [];
 			categories = categoryResult.data ?? [];
+			paymentChannels = paymentChannelResult.data ?? [];
 			setDefaultCategory(form);
 		}
 
@@ -90,6 +99,7 @@
 		editingId = movement.id;
 		editingError = null;
 		editingForm.accountId = movement.account_id;
+		editingForm.paymentChannelId = movement.payment_channel_id;
 		editingForm.type = movement.type;
 		editingForm.categoryId = movement.category_id;
 		editingForm.amount = movement.amount;
@@ -177,6 +187,7 @@
 	function createEmptyForm(): MovementInput {
 		return {
 			accountId: 0,
+			paymentChannelId: null,
 			type: 'expense',
 			categoryId: 0,
 			amount: '',
@@ -196,6 +207,19 @@
 
 	function getAccountLabel(accountId: number) {
 		return getAccount(accountId)?.name ?? 'Cuenta no disponible';
+	}
+
+	function isActiveBankAccount(accountId: number) {
+		const account = getAccount(accountId);
+		return account?.type === 'bank' && !account.is_archived;
+	}
+
+	function getPaymentChannel(channelId: number | null) {
+		return channelId === null ? undefined : paymentChannels.find((channel) => channel.id === channelId);
+	}
+
+	function getPaymentChannelLabel(channelId: number | null) {
+		return getPaymentChannel(channelId)?.name ?? 'Sin canal de pago';
 	}
 
 	function getAccountCurrency(accountId: number) {
@@ -237,12 +261,35 @@
 		return [...activeAccounts, getAccount(movement.account_id)!];
 	}
 
+	function getSelectablePaymentChannels(movement: Movement | null = null) {
+		const currentChannel = movement ? getPaymentChannel(movement.payment_channel_id) : undefined;
+		if (!currentChannel || activePaymentChannels.some((channel) => channel.id === currentChannel.id)) {
+			return activePaymentChannels;
+		}
+
+		return [...activePaymentChannels, currentChannel].sort((left, right) => left.name.localeCompare(right.name));
+	}
+
 	function handleCreateAccountChange(event: Event) {
 		form.accountId = Number((event.currentTarget as HTMLSelectElement).value);
 	}
 
 	function handleEditingAccountChange(event: Event) {
 		editingForm.accountId = Number((event.currentTarget as HTMLSelectElement).value);
+	}
+
+	function handleCreatePaymentChannelChange(event: Event) {
+		const value = Number((event.currentTarget as HTMLSelectElement).value);
+		form.paymentChannelId = value > 0 ? value : null;
+		const channel = getPaymentChannel(form.paymentChannelId);
+		if (channel) form.accountId = channel.account_id;
+	}
+
+	function handleEditingPaymentChannelChange(event: Event) {
+		const value = Number((event.currentTarget as HTMLSelectElement).value);
+		editingForm.paymentChannelId = value > 0 ? value : null;
+		const channel = getPaymentChannel(editingForm.paymentChannelId);
+		if (channel) editingForm.accountId = channel.account_id;
 	}
 
 	function handleCreateTypeChange(event: Event) {
@@ -310,18 +357,36 @@
 
 			<form class="movement-form" onsubmit={handleCreate}>
 				<div class="form-field">
+					<label for="movement-payment-channel">Canal de pago <span class="optional-label">(opcional)</span></label>
+					<select
+						id="movement-payment-channel"
+						value={form.paymentChannelId || ''}
+						onchange={handleCreatePaymentChannelChange}
+						disabled={submitting || mutatingId !== null}
+					>
+						<option value="">Sin canal de pago</option>
+						{#each getSelectablePaymentChannels() as channel (channel.id)}
+							<option value={channel.id}>{channel.name} · {getAccountLabel(channel.account_id)}</option>
+						{/each}
+					</select>
+				</div>
+
+				<div class="form-field">
 					<label for="movement-account">Cuenta</label>
 					<select
 						id="movement-account"
 						value={form.accountId || ''}
 						onchange={handleCreateAccountChange}
-						disabled={activeAccounts.length === 0 || submitting || mutatingId !== null}
+						disabled={form.paymentChannelId !== null || activeAccounts.length === 0 || submitting || mutatingId !== null}
 					>
 						<option value="">Seleccioná una cuenta</option>
 						{#each activeAccounts as account (account.id)}
 							<option value={account.id}>{account.name} · {account.currency}</option>
 						{/each}
 					</select>
+					{#if form.paymentChannelId !== null}
+						<p class="muted-text">La cuenta queda determinada por el canal seleccionado.</p>
+					{/if}
 				</div>
 
 				<div class="form-grid">
@@ -406,12 +471,27 @@
 								<form class="movement-edit-form" onsubmit={(event) => handleUpdate(event, movement.id)}>
 									<div class="form-grid">
 										<div class="form-field">
+											<label for={`edit-movement-payment-channel-${movement.id}`}>Canal de pago <span class="optional-label">(opcional)</span></label>
+											<select
+												id={`edit-movement-payment-channel-${movement.id}`}
+												value={editingForm.paymentChannelId || ''}
+												onchange={handleEditingPaymentChannelChange}
+												disabled={mutatingId !== null}
+											>
+												<option value="">Sin canal de pago</option>
+												{#each getSelectablePaymentChannels(movement) as channel (channel.id)}
+													<option value={channel.id}>{channel.name} · {getAccountLabel(channel.account_id)}{channel.is_archived ? ' · Archivado' : ''}</option>
+												{/each}
+											</select>
+										</div>
+
+										<div class="form-field">
 											<label for={`edit-movement-account-${movement.id}`}>Cuenta</label>
 											<select
 												id={`edit-movement-account-${movement.id}`}
 												value={editingForm.accountId}
 												onchange={handleEditingAccountChange}
-												disabled={mutatingId !== null}
+												disabled={editingForm.paymentChannelId !== null || mutatingId !== null}
 											>
 												{#each getSelectableAccounts(movement) as account (account.id)}
 													<option value={account.id}>{account.name} · {account.currency}{account.is_archived ? ' · Archivada' : ''}</option>
@@ -492,6 +572,7 @@
 								<div class="movement-details">
 									<time class="movement-date" datetime={movement.occurred_on}>{formatMovementDate(movement.occurred_on)}</time>
 									<span class="movement-category">Categoría: {getCategoryLabel(movement.category_id)}</span>
+									<span class="movement-channel">Canal: {getPaymentChannelLabel(movement.payment_channel_id)}{getPaymentChannel(movement.payment_channel_id)?.is_archived ? ' · Archivado' : ''}</span>
 									{#if movement.description}
 										<p class="movement-description">{movement.description}</p>
 									{/if}

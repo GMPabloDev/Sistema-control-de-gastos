@@ -7,6 +7,7 @@ export type Movement = {
 	account_id: number;
 	type: MovementType;
 	category_id: number;
+	payment_channel_id: number | null;
 	amount: string;
 	occurred_on: string;
 	description: string | null;
@@ -17,6 +18,7 @@ export type MovementInput = {
 	accountId: number;
 	type: MovementType;
 	categoryId: number;
+	paymentChannelId: number | null;
 	amount: string;
 	occurredOn: string;
 	description: string;

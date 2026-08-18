@@ -2,7 +2,7 @@ import { supabase } from '$lib/supabase/client';
 import { movementTypes, type Movement, type MovementInput, type MovementServiceResult } from './types';
 
 const movementSelect =
-	'id, user_id, account_id, type, category_id, amount, occurred_on, description, created_at';
+	'id, user_id, account_id, type, category_id, payment_channel_id, amount, occurred_on, description, created_at';
 
 export async function listMovements(): Promise<MovementServiceResult<Movement[]>> {
 	const { data, error } = await supabase
@@ -36,6 +36,7 @@ export async function createMovement(
 			account_id: normalizedInput.account_id,
 			type: normalizedInput.type,
 			category_id: normalizedInput.category_id,
+			payment_channel_id: normalizedInput.payment_channel_id,
 			amount: normalizedInput.amount,
 			occurred_on: normalizedInput.occurred_on,
 			description: normalizedInput.description
@@ -66,6 +67,7 @@ export async function updateMovement(
 			account_id: normalizedInput.account_id,
 			type: normalizedInput.type,
 			category_id: normalizedInput.category_id,
+			payment_channel_id: normalizedInput.payment_channel_id,
 			amount: normalizedInput.amount,
 			occurred_on: normalizedInput.occurred_on,
 			description: normalizedInput.description
@@ -102,10 +104,11 @@ export async function deleteMovement(movementId: number): Promise<MovementServic
 	return { data: null, error: null };
 }
 
-type MovementRow = Omit<Movement, 'id' | 'account_id' | 'category_id' | 'amount'> & {
+type MovementRow = Omit<Movement, 'id' | 'account_id' | 'category_id' | 'payment_channel_id' | 'amount'> & {
 	id: number | string;
 	account_id: number | string;
 	category_id: number | string;
+	payment_channel_id: number | string | null;
 	amount: string | number;
 };
 
@@ -113,6 +116,7 @@ type NormalizedMovementInput = {
 	account_id: number;
 	type: MovementInput['type'];
 	category_id: number;
+	payment_channel_id: number | null;
 	amount: string;
 	occurred_on: string;
 	description: string | null;
@@ -124,6 +128,7 @@ function normalizeMovement(row: MovementRow): Movement {
 		id: Number(row.id),
 		account_id: Number(row.account_id),
 		category_id: Number(row.category_id),
+		payment_channel_id: row.payment_channel_id === null ? null : Number(row.payment_channel_id),
 		amount: String(row.amount)
 	};
 }
@@ -143,6 +148,10 @@ function normalizeMovementInput(
 		return { error: 'Seleccioná una categoría válida.' };
 	}
 
+	if (input.paymentChannelId !== null && (!Number.isInteger(input.paymentChannelId) || input.paymentChannelId <= 0)) {
+		return { error: 'Seleccioná un canal de pago válido.' };
+	}
+
 	if (!isValidAmount(input.amount)) {
 		return { error: 'El importe debe ser mayor que cero y tener hasta dos decimales.' };
 	}
@@ -157,6 +166,7 @@ function normalizeMovementInput(
 		account_id: input.accountId,
 		type: input.type,
 		category_id: input.categoryId,
+		payment_channel_id: input.paymentChannelId,
 		amount: normalizeAmount(input.amount),
 		occurred_on: input.occurredOn,
 		description: description || null
@@ -214,6 +224,12 @@ function translateMovementError(error: { code?: string; message?: string }, acti
 	}
 	if (message.includes('MOVEMENT_CATEGORY_NOT_FOUND') || message.includes('movements_category_user_type_fkey')) {
 		return 'Seleccioná una categoría válida para el tipo de movimiento.';
+	}
+	if (message.includes('MOVEMENT_PAYMENT_CHANNEL_ARCHIVED')) {
+		return 'No podés usar un canal de pago archivado para este movimiento.';
+	}
+	if (message.includes('MOVEMENT_PAYMENT_CHANNEL_NOT_FOUND') || message.includes('movements_payment_channel_user_account_fkey')) {
+		return 'Seleccioná un canal de pago válido para la cuenta seleccionada.';
 	}
 
 	return `No se pudo ${action} el movimiento. Intentá nuevamente.`;
