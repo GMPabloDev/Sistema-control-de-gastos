@@ -1,6 +1,6 @@
 # SPEC 08 — Base visual y navegación responsive
 
-> **Status:** Draft
+> **Status:** Aprobado
 > **Depends on:** SPEC 07
 > **Supersedes:** SPEC 03 (cabecera protegida y navegación superior)
 > **Date:** 2026-08-17
