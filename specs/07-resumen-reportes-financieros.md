@@ -1,6 +1,6 @@
 # SPEC 07 — Resumen y reportes financieros
 
-> **Status:** Aprobado
+> **Status:** Implementado
 > **Depends on:** SPEC 06
 > **Date:** 2026-08-17
 > **Objective:** Mostrar un resumen financiero del mes actual y reportes por período de ingresos, gastos y resultado neto, separados por moneda y complementados con categorías y evolución mensual.
