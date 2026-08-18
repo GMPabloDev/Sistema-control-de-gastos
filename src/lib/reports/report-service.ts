@@ -13,42 +13,139 @@ import {
 	type ReportPeriod,
 	type ReportServiceResult
 } from './types';
-import { validateReportPeriod } from './report-period';
+import { getPreviousEquivalentPeriod, getReportPeriod, validateReportPeriod } from './report-period';
 
 const zeroAmount = '0.00';
 
 export async function getFinancialReport(
 	period: ReportPeriod
 ): Promise<ReportServiceResult<FinancialReport>> {
+	const [result] = await loadFinancialReports([period]);
+	return result;
+}
+
+export type FinancialReportComparisonLoad = {
+	currentPeriod: ReportPeriod;
+	previousPeriod: ReportPeriod;
+	current: ReportServiceResult<FinancialReport>;
+	previous: ReportServiceResult<FinancialReport>;
+};
+
+export async function getFinancialReportComparison(
+	period: ReportPeriod
+): Promise<FinancialReportComparisonLoad> {
 	const periodError = validateReportPeriod(period);
-	if (periodError) return { data: null, error: periodError };
+	if (periodError) {
+		const result = { data: null, error: periodError };
+		return {
+			currentPeriod: period,
+			previousPeriod: period,
+			current: result,
+			previous: result
+		};
+	}
+
+	const previousPeriod = getPreviousEquivalentPeriod(period);
+	const [current, previous] = await loadFinancialReports([period, previousPeriod], true);
+	return { currentPeriod: period, previousPeriod, current, previous };
+}
+
+export type DashboardReportLoad = {
+	currentPeriod: ReportPeriod;
+	previousPeriod: ReportPeriod;
+	trendPeriod: ReportPeriod;
+	current: ReportServiceResult<FinancialReport>;
+	previous: ReportServiceResult<FinancialReport>;
+	trend: ReportServiceResult<FinancialReport>;
+};
+
+export async function getDashboardReports(referenceDate = new Date()): Promise<DashboardReportLoad> {
+	const currentPeriod = getReportPeriod('current-month', referenceDate);
+	const previousPeriod = getPreviousEquivalentPeriod(currentPeriod);
+	const trendPeriod = getReportPeriod('current-year', referenceDate);
+	const [current, previous, trend] = await loadFinancialReports([
+		currentPeriod,
+		previousPeriod,
+		trendPeriod
+	]);
+
+	return { currentPeriod, previousPeriod, trendPeriod, current, previous, trend };
+}
+
+async function loadFinancialReports(
+	periods: readonly ReportPeriod[],
+	periodsAreValid = false
+): Promise<ReportServiceResult<FinancialReport>[]> {
+	const requestedPeriods = uniquePeriods([...periods]);
+	const validationErrors = new Map<string, string | null>();
+	for (const period of requestedPeriods) {
+		validationErrors.set(periodKey(period), periodsAreValid ? null : validateReportPeriod(period));
+	}
+
+	const results = periods.map<ReportServiceResult<FinancialReport>>((period) => {
+		const error = validationErrors.get(periodKey(period));
+		return error === undefined ? { data: null, error: 'El período del reporte no es válido.' } : { data: null, error };
+	});
+	const validPeriods = requestedPeriods.filter((period) => validationErrors.get(periodKey(period)) === null);
+
+	if (validPeriods.length === 0) return results;
 
 	const sessionError = await getSessionError();
-	if (sessionError) return { data: null, error: sessionError };
-
-	const { data, error } = await supabase.rpc('get_financial_report', {
-		start_date: period.startDate,
-		end_date: period.endDate
-	});
-
-	if (error) {
-		return { data: null, error: translateReportError(error) };
-	}
-
-	if (!Array.isArray(data)) {
-		return { data: null, error: 'El reporte devolvió un formato inválido.' };
-	}
-
-	const rows: FinancialReportRow[] = [];
-	for (const row of data) {
-		const normalizedRow = normalizeReportRow(row);
-		if (!normalizedRow) {
-			return { data: null, error: 'El reporte devolvió datos inválidos.' };
+	if (sessionError) {
+		for (let index = 0; index < periods.length; index += 1) {
+			if (results[index].error === null) results[index] = { data: null, error: sessionError };
 		}
-		rows.push(normalizedRow);
+		return results;
 	}
 
-	return { data: buildFinancialReport(rows), error: null };
+	const loadedReports = await Promise.all(
+		validPeriods.map((period) => loadFinancialReport(period))
+	);
+
+	for (let index = 0; index < periods.length; index += 1) {
+		if (results[index].error !== null) continue;
+		const loadedIndex = validPeriods.findIndex((period) => samePeriod(period, periods[index]));
+		results[index] = loadedReports[loadedIndex];
+	}
+
+	return results;
+}
+
+async function loadFinancialReport(period: ReportPeriod): Promise<ReportServiceResult<FinancialReport>> {
+	try {
+		const { data, error } = await supabase.rpc('get_financial_report', {
+			start_date: period.startDate,
+			end_date: period.endDate
+		});
+
+		if (error) return { data: null, error: translateReportError(error) };
+		if (!Array.isArray(data)) return { data: null, error: 'El reporte devolvió un formato inválido.' };
+
+		const rows: FinancialReportRow[] = [];
+		for (const row of data) {
+			const normalizedRow = normalizeReportRow(row);
+			if (!normalizedRow) return { data: null, error: 'El reporte devolvió datos inválidos.' };
+			rows.push(normalizedRow);
+		}
+
+		return { data: buildFinancialReport(rows), error: null };
+	} catch {
+		return { data: null, error: 'No se pudo cargar el reporte. Intentá nuevamente.' };
+	}
+}
+
+function uniquePeriods(periods: ReportPeriod[]): ReportPeriod[] {
+	return periods.filter(
+		(period, index) => periods.findIndex((candidate) => samePeriod(candidate, period)) === index
+	);
+}
+
+function samePeriod(left: ReportPeriod, right: ReportPeriod): boolean {
+	return left.startDate === right.startDate && left.endDate === right.endDate;
+}
+
+function periodKey(period: ReportPeriod): string {
+	return `${period.startDate}:${period.endDate}`;
 }
 
 type RawReportRow = Record<string, unknown>;
