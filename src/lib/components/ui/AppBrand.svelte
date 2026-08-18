@@ -1,5 +1,5 @@
 <script lang="ts">
-	import AppIcon from './AppIcon.svelte';
+	import favicon from '$lib/assets/favicon.svg';
 
 	type Props = {
 		href?: string;
@@ -12,7 +12,7 @@
 </script>
 
 <a class={`app-brand ${compact ? 'app-brand--compact' : ''} ${className}`} href={href}>
-	<span class="app-brand-mark"><AppIcon name="movement" size={compact ? 'sm' : 'md'} /></span>
+	<span class="app-brand-mark"><img src={favicon} alt="" /></span>
 	{#if showName}
 		<span class="app-brand-name">CashPT</span>
 	{/if}
@@ -40,6 +40,13 @@
 		border-radius: var(--radius-md);
 		color: var(--color-accent);
 		background: var(--color-surface-raised);
+	}
+
+	.app-brand-mark img {
+		display: block;
+		height: 100%;
+		width: 100%;
+		border-radius: inherit;
 	}
 
 	.app-brand--compact {

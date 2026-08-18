@@ -2,9 +2,11 @@
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { auth } from '$lib/auth/auth.svelte';
+	import { Alert, AppBrand, Button, PageState, Surface, TextField } from '$lib/components/ui';
 
 	let email = $state('');
 	let password = $state('');
+	let showPassword = $state(false);
 	let error = $state<string | null>(null);
 	let submitting = $state(false);
 
@@ -53,52 +55,66 @@
 	<title>Iniciar sesión | CashPT</title>
 </svelte:head>
 
-<main class="auth-shell">
-	<section class="auth-card" aria-labelledby="login-title">
-		<div class="auth-heading">
-			<p class="eyebrow">CashPT</p>
-			<h1 id="login-title">Iniciar sesión</h1>
-			<p class="muted-text">Accedé para consultar tu información financiera.</p>
-		</div>
+{#if auth.state.status === 'initializing'}
+	<main class="auth-shell">
+		<PageState kind="session" />
+	</main>
+{:else}
+	<main class="login-shell">
+		<section class="login-intro" aria-labelledby="login-title">
+			<AppBrand />
+			<p class="login-kicker">Tu espacio financiero</p>
+			<h1 id="login-title">Una mirada clara a tu dinero.</h1>
+			<p class="login-intro-copy">
+				Registra lo que entra y sale, y vuelve a tus decisiones con información que te sirva.
+			</p>
+			<p class="login-intro-note">Datos personales. Una herramienta hecha para tu forma de administrar.</p>
+		</section>
 
-		{#if auth.state.status === 'initializing'}
-			<p class="page-state" aria-live="polite">Verificando sesión…</p>
-		{:else}
-			<form onsubmit={handleSubmit}>
-				<div class="form-field">
-					<label for="email">Email</label>
-					<input
-						id="email"
-						name="email"
-						type="email"
-						autocomplete="username"
-						bind:value={email}
-						required
-						disabled={submitting}
-					/>
-				</div>
+		<Surface as="section" variant="raised" class="login-panel" aria-labelledby="login-form-title">
+			<div class="login-panel-heading">
+				<AppBrand compact showName={false} />
+				<p class="eyebrow">Acceso privado</p>
+				<h2 id="login-form-title">Iniciar sesión</h2>
+				<p class="muted-text">Ingresa para consultar tu información financiera.</p>
+			</div>
 
-				<div class="form-field">
-					<label for="password">Contraseña</label>
-					<input
-						id="password"
-						name="password"
-						type="password"
-						autocomplete="current-password"
-						bind:value={password}
-						required
-						disabled={submitting}
-					/>
-				</div>
+			<form onsubmit={handleSubmit} aria-describedby={error ? 'login-error' : undefined}>
+				<TextField
+					id="email"
+					name="email"
+					label="Email"
+					type="email"
+					autocomplete="username"
+					bind:value={email}
+					required
+					disabled={submitting}
+				/>
+
+				<TextField
+					id="password"
+					name="password"
+					label="Contraseña"
+					type={showPassword ? 'text' : 'password'}
+					autocomplete="current-password"
+					bind:value={password}
+					actionLabel={showPassword ? 'Ocultar' : 'Mostrar'}
+					actionPressed={showPassword}
+					onaction={() => (showPassword = !showPassword)}
+					required
+					disabled={submitting}
+				/>
 
 				{#if error}
-					<p class="error-message" role="alert">{error}</p>
+					<div id="login-error">
+						<Alert tone="error">{error}</Alert>
+					</div>
 				{/if}
 
-				<button class="primary-button" type="submit" disabled={submitting}>
+				<Button type="submit" loading={submitting} disabled={submitting}>
 					{submitting ? 'Ingresando…' : 'Ingresar'}
-				</button>
+				</Button>
 			</form>
-		{/if}
-	</section>
-</main>
+		</Surface>
+	</main>
+{/if}
