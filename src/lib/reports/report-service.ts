@@ -1,0 +1,183 @@
+import { currencies, type Currency } from '$lib/accounts/types';
+import { supabase } from '$lib/supabase/client';
+import {
+	reportMetrics,
+	reportSections,
+	type CategoryBreakdown,
+	type CategoryReportMetric,
+	type FinancialReport,
+	type FinancialReportRow,
+	type FinancialSummary,
+	type MonthlyTrendPoint,
+	type ReportMetric,
+	type ReportPeriod,
+	type ReportServiceResult
+} from './types';
+import { validateReportPeriod } from './report-period';
+
+const zeroAmount = '0.00';
+
+export async function getFinancialReport(
+	period: ReportPeriod
+): Promise<ReportServiceResult<FinancialReport>> {
+	const periodError = validateReportPeriod(period);
+	if (periodError) return { data: null, error: periodError };
+
+	const sessionError = await getSessionError();
+	if (sessionError) return { data: null, error: sessionError };
+
+	const { data, error } = await supabase.rpc('get_financial_report', {
+		start_date: period.startDate,
+		end_date: period.endDate
+	});
+
+	if (error) {
+		return { data: null, error: translateReportError(error) };
+	}
+
+	if (!Array.isArray(data)) {
+		return { data: null, error: 'El reporte devolvió un formato inválido.' };
+	}
+
+	const rows: FinancialReportRow[] = [];
+	for (const row of data) {
+		const normalizedRow = normalizeReportRow(row);
+		if (!normalizedRow) {
+			return { data: null, error: 'El reporte devolvió datos inválidos.' };
+		}
+		rows.push(normalizedRow);
+	}
+
+	return { data: buildFinancialReport(rows), error: null };
+}
+
+type RawReportRow = Record<string, unknown>;
+
+function normalizeReportRow(value: unknown): FinancialReportRow | null {
+	if (!isRecord(value)) return null;
+
+	const section = value.section;
+	const currency = value.currency;
+	const metric = value.metric;
+	const amount = value.amount;
+	if (!isReportSection(section) || !isCurrency(currency) || !isReportMetric(metric)) return null;
+	if (typeof amount !== 'string' || !/^-?\d+\.\d{2}$/.test(amount)) return null;
+
+	const categoryId = normalizeNullableInteger(value.category_id);
+	const categoryName = value.category_name === null ? null : value.category_name;
+	const monthStart = value.month_start === null ? null : value.month_start;
+	if (categoryName !== null && typeof categoryName !== 'string') return null;
+	if (monthStart !== null && (typeof monthStart !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(monthStart))) {
+		return null;
+	}
+
+	if (section === 'category') {
+		if (metric === 'net' || categoryId === null || categoryName === null || monthStart !== null) return null;
+	} else if (section === 'summary') {
+		if (categoryId !== null || categoryName !== null || monthStart !== null) return null;
+	} else if (categoryId !== null || categoryName !== null || monthStart === null) {
+		return null;
+	}
+
+	return {
+		section,
+		currency,
+		metric,
+		category_id: categoryId,
+		category_name: categoryName,
+		month_start: monthStart,
+		amount
+	};
+}
+
+function buildFinancialReport(rows: FinancialReportRow[]): FinancialReport {
+	const summaries = new Map<Currency, FinancialSummary>();
+	const categories: CategoryBreakdown[] = [];
+	const monthly = new Map<string, MonthlyTrendPoint>();
+
+	for (const row of rows) {
+		if (row.section === 'summary') {
+			const summary = summaries.get(row.currency) ?? {
+				currency: row.currency,
+				income: zeroAmount,
+				expense: zeroAmount,
+				net: zeroAmount
+			};
+			summary[row.metric] = row.amount;
+			summaries.set(row.currency, summary);
+			continue;
+		}
+
+		if (row.section === 'category') {
+			categories.push({
+				currency: row.currency,
+				metric: row.metric as CategoryReportMetric,
+				categoryId: row.category_id!,
+				categoryName: row.category_name!,
+				amount: row.amount
+			});
+			continue;
+		}
+
+		const monthStart = row.month_start!;
+		const key = `${row.currency}:${monthStart}`;
+		const point = monthly.get(key) ?? {
+			currency: row.currency,
+			monthStart,
+			income: zeroAmount,
+			expense: zeroAmount,
+			net: zeroAmount
+		};
+		point[row.metric] = row.amount;
+		monthly.set(key, point);
+	}
+
+	return {
+		summaries: [...summaries.values()],
+		categories,
+		monthly: [...monthly.values()]
+	};
+}
+
+function normalizeNullableInteger(value: unknown): number | null {
+	if (value === null || value === undefined) return null;
+	const normalized = Number(value);
+	return Number.isSafeInteger(normalized) && normalized > 0 ? normalized : null;
+}
+
+function isRecord(value: unknown): value is RawReportRow {
+	return typeof value === 'object' && value !== null;
+}
+
+function isCurrency(value: unknown): value is Currency {
+	return typeof value === 'string' && currencies.includes(value as Currency);
+}
+
+function isReportSection(value: unknown): value is FinancialReportRow['section'] {
+	return typeof value === 'string' && reportSections.includes(value as FinancialReportRow['section']);
+}
+
+function isReportMetric(value: unknown): value is ReportMetric {
+	return typeof value === 'string' && reportMetrics.includes(value as ReportMetric);
+}
+
+async function getSessionError(): Promise<string | null> {
+	const { data, error } = await supabase.auth.getUser();
+	return error || !data.user ? 'No hay una sesión válida para cargar el reporte.' : null;
+}
+
+function translateReportError(error: { message?: string }): string {
+	const message = error.message ?? '';
+
+	if (message.includes('FINANCIAL_REPORT_DATES_REQUIRED')) {
+		return 'Ingresá un rango de fechas válido.';
+	}
+	if (message.includes('FINANCIAL_REPORT_RANGE_INVALID')) {
+		return 'La fecha inicial no puede ser posterior a la fecha final.';
+	}
+	if (message.includes('FINANCIAL_REPORT_DATE_IN_FUTURE')) {
+		return 'La fecha final no puede ser futura.';
+	}
+
+	return 'No se pudo cargar el reporte. Intentá nuevamente.';
+}
