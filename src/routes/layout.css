@@ -933,6 +933,43 @@ textarea {
 	gap: 1rem;
 }
 
+.summary-heading {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 1rem;
+}
+
+.summary-heading .muted-text {
+	max-width: 42rem;
+}
+
+.monthly-summary-currency {
+	display: grid;
+	gap: 0.75rem;
+}
+
+.monthly-summary-currency > h3 {
+	margin: 0;
+	color: #f8fafc;
+	font-size: 1rem;
+}
+
+.monthly-summary-metrics {
+	gap: 0.75rem;
+}
+
+.monthly-summary-metrics .report-metric-card {
+	padding: 0.85rem;
+}
+
+.monthly-summary-metrics .report-metric-card h4 {
+	margin: 0;
+	color: #a8b4c5;
+	font-size: 0.8rem;
+	font-weight: 700;
+}
+
 .report-metric-card {
 	display: grid;
 	gap: 0.75rem;
@@ -1148,9 +1185,14 @@ textarea {
 		grid-template-columns: 1fr;
 	}
 
-	.currency-report-heading {
+	.currency-report-heading,
+	.summary-heading {
 		align-items: flex-start;
 		flex-direction: column;
+	}
+
+	.summary-heading .secondary-button {
+		width: 100%;
 	}
 
 	.currency-report-heading .muted-text {

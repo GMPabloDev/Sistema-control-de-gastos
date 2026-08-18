@@ -14,6 +14,9 @@
 		type AccountInput,
 		type Currency
 	} from '$lib/accounts/types';
+	import { getReportPeriod } from '$lib/reports/report-period';
+	import { getFinancialReport } from '$lib/reports/report-service';
+	import type { FinancialReport, ReportMetric } from '$lib/reports/types';
 
 	let accounts = $state<Account[]>([]);
 	let loading = $state(true);
@@ -29,12 +32,21 @@
 	let deleteDialog = $state<HTMLDialogElement | null>(null);
 	let accountPendingDelete = $state<Account | null>(null);
 	let form = $state<AccountInput>(createEmptyForm());
+	let summaryReport = $state<FinancialReport | null>(null);
+	let summaryLoading = $state(true);
+	let summaryError = $state<string | null>(null);
+	const summaryMetrics: { key: ReportMetric; label: string }[] = [
+		{ key: 'income', label: 'Ingresos' },
+		{ key: 'expense', label: 'Gastos' },
+		{ key: 'net', label: 'Resultado neto' }
+	];
 
 	let activeAccounts = $derived(accounts.filter((account) => !account.is_archived));
 	let archivedAccounts = $derived(accounts.filter((account) => account.is_archived));
 
 	onMount(() => {
 		void loadAccounts();
+		void loadMonthlySummary();
 	});
 
 	async function loadAccounts() {
@@ -50,6 +62,21 @@
 		}
 
 		loading = false;
+	}
+
+	async function loadMonthlySummary() {
+		summaryLoading = true;
+		summaryError = null;
+		summaryReport = null;
+
+		const result = await getFinancialReport(getReportPeriod('current-month'));
+		if (result.error) {
+			summaryError = result.error;
+		} else {
+			summaryReport = result.data;
+		}
+
+		summaryLoading = false;
 	}
 
 	async function handleCreate(event: SubmitEvent) {
@@ -197,6 +224,23 @@
 	function formatBalance(value: string) {
 		const [whole, decimals = ''] = value.split('.');
 		return `${whole}.${decimals.padEnd(2, '0')}`;
+	}
+
+	function formatSummaryAmount(currency: string, metric: ReportMetric, value: string) {
+		const isNegative = value.startsWith('-');
+		const isZero = /^-?0\.00$/.test(value);
+		const sign = metric === 'net' && !isZero ? (isNegative ? '−' : '+') : '';
+		const normalized = isNegative ? value.slice(1) : value;
+		const [whole, decimals = ''] = normalized.split('.');
+		return `${sign} ${currency} ${whole}.${decimals.padEnd(2, '0')}`.trim();
+	}
+
+	function isNegative(value: string) {
+		return value.startsWith('-');
+	}
+
+	function formatCurrentMonth() {
+		return new Intl.DateTimeFormat('es-AR', { month: 'long' }).format(new Date());
 	}
 
 	function handleCurrencyChange(event: Event) {
@@ -357,6 +401,45 @@
 </svelte:head>
 
 <main class="accounts-page">
+	<section class="accounts-panel monthly-summary-panel" aria-labelledby="monthly-summary-title">
+		<div class="section-heading summary-heading">
+			<div>
+				<h2 id="monthly-summary-title">Resumen de {formatCurrentMonth()}</h2>
+				<p class="muted-text">Ingresos, gastos y resultado neto desde el primer día del mes hasta hoy.</p>
+			</div>
+			<a class="secondary-button compact-button" href="/reports">Ver reportes</a>
+		</div>
+
+		{#if summaryLoading}
+			<p class="page-state" aria-live="polite">Cargando resumen…</p>
+		{:else if summaryError}
+			<div class="state-block">
+				<p class="error-message" role="alert">{summaryError}</p>
+				<button class="secondary-button" type="button" onclick={() => void loadMonthlySummary()}>Reintentar</button>
+			</div>
+		{:else if !summaryReport || summaryReport.summaries.length === 0}
+			<p class="empty-state">No hay movimientos en el mes actual.</p>
+		{:else}
+			<div class="report-summary-grid" aria-label="Resumen mensual por moneda">
+				{#each summaryReport.summaries as summary}
+					<div class="monthly-summary-currency" aria-labelledby={`monthly-summary-${summary.currency}`}>
+						<h3 id={`monthly-summary-${summary.currency}`}>{summary.currency}</h3>
+						<div class="report-summary-grid monthly-summary-metrics">
+							{#each summaryMetrics as metric}
+								<article class={`report-metric-card report-metric-${metric.key}`}>
+									<h4>{metric.label}</h4>
+									<strong class:report-negative={metric.key === 'net' && isNegative(summary[metric.key])}>
+										{formatSummaryAmount(summary.currency, metric.key, summary[metric.key])}
+									</strong>
+								</article>
+							{/each}
+						</div>
+					</div>
+				{/each}
+			</div>
+		{/if}
+	</section>
+
 	<div class="accounts-content">
 		<section class="accounts-panel" aria-labelledby="create-account-title">
 			<div class="section-heading">
