@@ -1,7 +1,8 @@
 <script lang="ts">
-	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import { auth } from '$lib/auth/auth.svelte';
+	import AppNavigation from '$lib/components/shell/AppNavigation.svelte';
+	import PageState from '$lib/components/ui/PageState.svelte';
 
 	let { children } = $props();
 	let signingOut = $state(false);
@@ -31,33 +32,12 @@
 </script>
 
 {#if auth.state.status === 'initializing'}
-	<div class="page-state" aria-live="polite">Verificando sesión…</div>
+	<PageState kind="session" />
 {:else if auth.state.status === 'authenticated'}
 	<div class="app-layout">
-		<header class="app-header">
-			<a class="app-brand" href="/">CashPT</a>
-
-			<nav class="app-nav" aria-label="Navegación principal">
-				<a href="/" aria-current={page.url.pathname === '/' ? 'page' : undefined}>Cuentas</a>
-				<a href="/movements" aria-current={page.url.pathname === '/movements' ? 'page' : undefined}>Movimientos</a>
-				<a href="/transfers" aria-current={page.url.pathname === '/transfers' ? 'page' : undefined}>Transferencias</a>
-				<a href="/categories" aria-current={page.url.pathname === '/categories' ? 'page' : undefined}>Categorías</a>
-				<a href="/payment-channels" aria-current={page.url.pathname === '/payment-channels' ? 'page' : undefined}>Canales de pago</a>
-				<a href="/reports" aria-current={page.url.pathname === '/reports' ? 'page' : undefined}>Reportes</a>
-			</nav>
-
-			<div class="app-header-actions">
-				<span class="user-email">{auth.state.user?.email}</span>
-				<button class="secondary-button compact-button" type="button" disabled={signingOut} onclick={handleSignOut}>
-					{signingOut ? 'Cerrando sesión…' : 'Cerrar sesión'}
-				</button>
-			</div>
-		</header>
-
-		{#if signOutError}
-			<p class="error-message app-header-error" role="alert">{signOutError}</p>
-		{/if}
-
-		{@render children()}
+		<AppNavigation signOutError={signOutError} signingOut={signingOut} onSignOut={handleSignOut} />
+		<div class="app-content" id="main-content" tabindex="-1">
+			{@render children()}
+		</div>
 	</div>
 {/if}
