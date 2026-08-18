@@ -1,6 +1,6 @@
 # SPEC 06 — Canales de pago vinculados a cuentas
 
-> **Status:** Aprobado
+> **Status:** Implementado
 > **Depends on:** SPEC 05
 > **Supersedes:** SPEC 05 (mutabilidad del tipo y eliminación de cuentas: disponibles mientras no exista historial financiero → bloqueadas también mientras exista cualquier canal de pago vinculado)
 > **Date:** 2026-08-17
