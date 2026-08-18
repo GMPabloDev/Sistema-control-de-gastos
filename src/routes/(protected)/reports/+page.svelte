@@ -1,18 +1,30 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import type { Currency } from '$lib/accounts/types';
+	import CurrencySelector from '$lib/components/reports/CurrencySelector.svelte';
+	import CategoryBarList from '$lib/components/reports/CategoryBarList.svelte';
+	import MetricComparisonCard from '$lib/components/reports/MetricComparisonCard.svelte';
+	import TrendChart from '$lib/components/reports/TrendChart.svelte';
+	import TrendDataTable from '$lib/components/reports/TrendDataTable.svelte';
 	import {
 		createCustomReportPeriod,
 		getReportPeriod,
 		getTodayIsoDate,
 		isReportPreset
 	} from '$lib/reports/report-period';
-	import { getFinancialReport } from '$lib/reports/report-service';
 	import {
-		type CategoryBreakdown,
-		type CategoryReportMetric,
-		type FinancialReport,
-		type FinancialSummary,
-		type MonthlyTrendPoint,
+		getFinancialReport,
+		getFinancialReportComparison,
+		type FinancialReportComparisonLoad
+	} from '$lib/reports/report-service';
+	import {
+		buildCategoryBarItems,
+		buildFinancialReportComparison,
+		buildUnavailableFinancialReportComparison
+	} from '$lib/reports/report-comparison';
+	import {
+		type CurrencyComparison,
+		type FinancialReportComparison,
 		type ReportMetric,
 		type ReportPeriod,
 		type ReportPreset
@@ -24,24 +36,66 @@
 		{ key: 'expense', label: 'Gastos' },
 		{ key: 'net', label: 'Resultado neto' }
 	];
-	const categoryMetricLabels: Record<CategoryReportMetric, string> = {
-		income: 'Ingresos por categoría',
-		expense: 'Gastos por categoría'
-	};
-	const categoryMetrics: CategoryReportMetric[] = ['income', 'expense'];
 
 	const initialPeriod = getReportPeriod('current-month');
 	let selectedPreset = $state<ReportPreset | 'custom'>('current-month');
 	let period = $state<ReportPeriod>(initialPeriod);
 	let customStartDate = $state(initialPeriod.startDate);
 	let customEndDate = $state(initialPeriod.endDate);
-	let report = $state<FinancialReport | null>(null);
-	let loading = $state(true);
-	let loadError = $state<string | null>(null);
 	let periodError = $state<string | null>(null);
+	let comparisonLoad = $state<FinancialReportComparisonLoad | null>(null);
+	let loading = $state(true);
+	let comparisonRetrying = $state(false);
+	let selectedCurrency = $state<Currency | null>(null);
+	let showTrendData = $state(false);
 	let requestVersion = 0;
 
-	let currencyReports = $derived(buildCurrencyReports(report));
+	let report = $derived(comparisonLoad?.current.data ?? null);
+	let currentError = $derived(comparisonLoad?.current.error ?? null);
+	let comparisonError = $derived(comparisonLoad?.previous.error ?? null);
+	let financialComparison = $derived.by<FinancialReportComparison | null>(() => {
+		const current = comparisonLoad?.current.data;
+		if (!current || !comparisonLoad) return null;
+
+		const periods = {
+			current: comparisonLoad.currentPeriod,
+			previous: comparisonLoad.previousPeriod
+		};
+		return comparisonLoad.previous.data
+			? buildFinancialReportComparison(current, comparisonLoad.previous.data, periods)
+			: buildUnavailableFinancialReportComparison(current, periods);
+	});
+	let availableCurrencies = $derived(
+		financialComparison?.currencies.map((currency) => currency.currency) ?? []
+	);
+	let selectedComparison = $derived<CurrencyComparison | null>(
+		financialComparison?.currencies.find((currency) => currency.currency === selectedCurrency) ?? null
+	);
+	let selectedSummary = $derived(
+		report?.summaries.find((summary) => summary.currency === selectedCurrency) ?? null
+	);
+	let selectedCategories = $derived(
+		report?.categories.filter((category) => category.currency === selectedCurrency) ?? []
+	);
+	let categoryItems = $derived({
+		income: buildCategoryBarItems(
+			selectedCategories.filter((category) => category.metric === 'income'),
+			selectedSummary?.income ?? '0.00'
+		),
+		expense: buildCategoryBarItems(
+			selectedCategories.filter((category) => category.metric === 'expense'),
+			selectedSummary?.expense ?? '0.00'
+		)
+	});
+	let trendModel = $derived(
+			report && selectedCurrency
+			? {
+					currency: selectedCurrency,
+					points: report.monthly.filter((point) => point.currency === selectedCurrency),
+					series: summaryMetrics.map((metric) => ({ metric: metric.key, label: metric.label }))
+				}
+			: null
+	);
 
 	onMount(() => {
 		void loadReport(period);
@@ -51,20 +105,46 @@
 		const currentRequest = ++requestVersion;
 		period = nextPeriod;
 		loading = true;
-		loadError = null;
 		periodError = null;
-		report = null;
+		comparisonLoad = null;
+		selectedCurrency = null;
+		showTrendData = false;
 
-		const result = await getFinancialReport(nextPeriod);
+		const result = await getFinancialReportComparison(nextPeriod);
 		if (currentRequest !== requestVersion) return;
 
-		if (result.error) {
-			loadError = result.error;
-		} else {
-			report = result.data;
-		}
-
+		comparisonLoad = result;
+		selectedCurrency = chooseCurrency(result);
 		loading = false;
+	}
+
+	async function retryPreviousReport() {
+		if (!comparisonLoad || comparisonRetrying) return;
+
+		const currentRequest = requestVersion;
+		comparisonRetrying = true;
+		const result = await getFinancialReport(comparisonLoad.previousPeriod);
+		if (currentRequest === requestVersion && comparisonLoad) {
+			comparisonLoad = { ...comparisonLoad, previous: result };
+		}
+		comparisonRetrying = false;
+	}
+
+	function chooseCurrency(result: FinancialReportComparisonLoad): Currency | null {
+		const currencies = result.current.data
+			? result.previous.data
+			? buildFinancialReportComparison(
+					result.current.data,
+					result.previous.data,
+					{ current: result.currentPeriod, previous: result.previousPeriod }
+				).currencies.map((currency) => currency.currency)
+			: buildUnavailableFinancialReportComparison(result.current.data, {
+					current: result.currentPeriod,
+					previous: result.previousPeriod
+				}).currencies.map((currency) => currency.currency)
+			: [];
+
+		return currencies.includes('PEN') ? 'PEN' : currencies[0] ?? null;
 	}
 
 	function handlePresetChange(event: Event) {
@@ -91,36 +171,6 @@
 		void loadReport(result.data);
 	}
 
-	function buildCurrencyReports(nextReport: FinancialReport | null): CurrencyReport[] {
-		if (!nextReport) return [];
-
-		return nextReport.summaries.map((summary) => {
-			const categories = nextReport.categories.filter((category) => category.currency === summary.currency);
-			return {
-				summary,
-				categoryGroups: categoryMetrics.map((metric) => ({
-					metric,
-					label: categoryMetricLabels[metric],
-					items: categories.filter((category) => category.metric === metric)
-				})),
-				monthly: nextReport.monthly.filter((point) => point.currency === summary.currency)
-			};
-		});
-	}
-
-	function formatAmount(value: string) {
-		const normalized = value.startsWith('-') ? value.slice(1) : value;
-		const [whole, decimals = ''] = normalized.split('.');
-		return `${whole}.${decimals.padEnd(2, '0')}`;
-	}
-
-	function formatMetricAmount(currency: string, metric: ReportMetric, value: string) {
-		const isNegative = value.startsWith('-');
-		const isZero = /^-?0\.00$/.test(value);
-		const sign = metric === 'net' && !isZero ? (isNegative ? '−' : '+') : '';
-		return `${sign} ${currency} ${formatAmount(value)}`.trim();
-	}
-
 	function formatPeriodDate(value: string) {
 		return new Intl.DateTimeFormat('es-AR', {
 			day: 'numeric',
@@ -129,30 +179,6 @@
 			timeZone: 'UTC'
 		}).format(new Date(`${value}T00:00:00Z`));
 	}
-
-	function formatMonth(value: string) {
-		return new Intl.DateTimeFormat('es-AR', {
-			month: 'long',
-			year: 'numeric',
-			timeZone: 'UTC'
-		}).format(new Date(`${value}T00:00:00Z`));
-	}
-
-	function isNegative(value: string) {
-		return value.startsWith('-');
-	}
-
-	type CategoryGroup = {
-		metric: CategoryReportMetric;
-		label: string;
-		items: CategoryBreakdown[];
-	};
-
-	type CurrencyReport = {
-		summary: FinancialSummary;
-		categoryGroups: CategoryGroup[];
-		monthly: MonthlyTrendPoint[];
-	};
 </script>
 
 <svelte:head>
@@ -204,103 +230,88 @@
 		<p class="report-effective-period" aria-live="polite">
 			Período consultado: <strong>{formatPeriodDate(period.startDate)} — {formatPeriodDate(period.endDate)}</strong>
 		</p>
+		{#if comparisonLoad}
+			<p class="report-effective-period">
+				Comparado con: <strong>{formatPeriodDate(comparisonLoad.previousPeriod.startDate)} — {formatPeriodDate(comparisonLoad.previousPeriod.endDate)}</strong>
+			</p>
+		{/if}
 	</section>
 
 	{#if loading}
 		<p class="page-state report-state" aria-live="polite">Cargando reporte…</p>
-	{:else if loadError}
+	{:else if currentError}
 		<div class="state-block report-state-block">
-			<p class="error-message" role="alert">{loadError}</p>
+			<p class="error-message" role="alert">{currentError}</p>
 			<button class="secondary-button" type="button" onclick={() => void loadReport(period)}>Reintentar</button>
 		</div>
-	{:else if currencyReports.length === 0}
+	{:else if !financialComparison || availableCurrencies.length === 0}
 		<p class="empty-state report-empty-state">No hay movimientos en el período seleccionado.</p>
-	{:else}
-		<div class="report-currencies">
-			{#each currencyReports as currencyReport}
-				<section class="currency-report" aria-labelledby={`currency-report-${currencyReport.summary.currency}`}>
-					<div class="currency-report-heading">
-						<div>
-							<p class="eyebrow">Moneda</p>
-							<h2 id={`currency-report-${currencyReport.summary.currency}`}>{currencyReport.summary.currency}</h2>
-						</div>
-						<p class="muted-text">Los importes se muestran únicamente en {currencyReport.summary.currency}.</p>
-					</div>
-
-					<div class="report-summary-grid" aria-label={`Totales en ${currencyReport.summary.currency}`}>
-						{#each summaryMetrics as metric}
-							<article class={`report-metric-card report-metric-${metric.key}`}>
-								<h3>{metric.label}</h3>
-								<strong class:report-negative={metric.key === 'net' && isNegative(currencyReport.summary[metric.key])}>
-									{formatMetricAmount(currencyReport.summary.currency, metric.key, currencyReport.summary[metric.key])}
-								</strong>
-							</article>
-						{/each}
-					</div>
-
-					<div class="report-detail-grid">
-						<section class="report-panel" aria-labelledby={`categories-${currencyReport.summary.currency}`}>
-							<div class="section-heading">
-								<h3 id={`categories-${currencyReport.summary.currency}`}>Por categoría</h3>
-								<p class="muted-text">Importes ordenados de mayor a menor dentro de cada tipo.</p>
-							</div>
-
-							<div class="category-breakdown-grid">
-								{#each currencyReport.categoryGroups as categoryGroup}
-									<div class="category-breakdown">
-										<h4>{categoryGroup.label}</h4>
-										{#if categoryGroup.items.length === 0}
-											<p class="empty-state">Sin datos.</p>
-										{:else}
-											<ul class="report-list">
-												{#each categoryGroup.items as category (category.categoryId)}
-													<li>
-														<span>{category.categoryName}</span>
-														<strong>{currencyReport.summary.currency} {formatAmount(category.amount)}</strong>
-													</li>
-												{/each}
-											</ul>
-										{/if}
-									</div>
-								{/each}
-							</div>
-						</section>
-
-						<section class="report-panel" aria-labelledby={`monthly-${currencyReport.summary.currency}`}>
-							<div class="section-heading">
-								<h3 id={`monthly-${currencyReport.summary.currency}`}>Evolución mensual</h3>
-								<p class="muted-text">Cada mes del período aparece aunque no tenga movimientos.</p>
-							</div>
-
-							<div class="monthly-table-wrapper">
-								<table class="monthly-table">
-									<caption class="sr-only">Evolución mensual en {currencyReport.summary.currency}</caption>
-									<thead>
-										<tr>
-											<th scope="col">Mes</th>
-											<th scope="col">Ingresos</th>
-											<th scope="col">Gastos</th>
-											<th scope="col">Neto</th>
-										</tr>
-									</thead>
-									<tbody>
-										{#each currencyReport.monthly as month}
-											<tr>
-												<th scope="row">{formatMonth(month.monthStart)}</th>
-												<td>{currencyReport.summary.currency} {formatAmount(month.income)}</td>
-												<td>{currencyReport.summary.currency} {formatAmount(month.expense)}</td>
-												<td class:report-negative={isNegative(month.net)}>
-													{formatMetricAmount(currencyReport.summary.currency, 'net', month.net)}
-												</td>
-											</tr>
-										{/each}
-									</tbody>
-								</table>
-							</div>
-						</section>
-					</div>
-				</section>
-			{/each}
+	{:else if selectedCurrency && selectedComparison}
+		<div class="report-analysis-toolbar">
+			<CurrencySelector id="report-currency" options={availableCurrencies} bind:value={selectedCurrency} />
 		</div>
+
+		<section class="currency-report" aria-labelledby={`currency-report-${selectedCurrency}`}>
+			<div class="currency-report-heading">
+				<div>
+					<p class="eyebrow">Moneda seleccionada</p>
+					<h2 id={`currency-report-${selectedCurrency}`}>{selectedCurrency}</h2>
+				</div>
+				<p class="muted-text">Los importes se muestran únicamente en {selectedCurrency}.</p>
+			</div>
+
+			<div class="report-summary-grid" aria-label={`Totales en ${selectedCurrency}`}>
+				{#each summaryMetrics as metric}
+					<MetricComparisonCard
+						currency={selectedCurrency}
+						metric={metric.key}
+						label={metric.label}
+						comparison={selectedComparison.metrics[metric.key]}
+					/>
+				{/each}
+			</div>
+
+			{#if comparisonError}
+				<div class="report-partial-error" role="status">
+					<p>No se pudo cargar el período de comparación. Se muestran los datos actuales sin referencia.</p>
+					<button class="secondary-button compact-button" type="button" onclick={() => void retryPreviousReport()} disabled={comparisonRetrying}>
+						{comparisonRetrying ? 'Reintentando…' : 'Reintentar comparación'}
+					</button>
+				</div>
+			{/if}
+
+			<div class="report-detail-grid">
+				<section class="report-panel" aria-label={`Categorías en ${selectedCurrency}`}>
+					<CategoryBarList
+						currency={selectedCurrency}
+						title="Ingresos por categoría"
+						description="Desglose completo ordenado por importe."
+						items={categoryItems.income}
+					/>
+					<CategoryBarList
+						currency={selectedCurrency}
+						title="Gastos por categoría"
+						description="Desglose completo ordenado por importe."
+						items={categoryItems.expense}
+					/>
+				</section>
+
+				<section class="report-panel" aria-label={`Evolución mensual en ${selectedCurrency}`}>
+					{#if trendModel}
+						<TrendChart
+							id={`report-trend-${selectedCurrency}`}
+							title="Evolución mensual"
+							model={trendModel}
+						/>
+						<TrendDataTable
+							id={`report-trend-data-${selectedCurrency}`}
+							currency={selectedCurrency}
+							points={trendModel.points}
+							bind:open={showTrendData}
+						/>
+					{/if}
+				</section>
+			</div>
+		</section>
 	{/if}
 </main>

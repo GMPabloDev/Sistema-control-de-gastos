@@ -1,6 +1,8 @@
 import { currencies, type Currency } from '$lib/accounts/types';
 import {
 	reportMetrics,
+	type CategoryBarItem,
+	type CategoryBreakdown,
 	type DecimalAmount,
 	type FinancialReport,
 	type FinancialReportComparison,
@@ -30,6 +32,42 @@ export function buildFinancialReportComparison(
 	};
 }
 
+export function buildUnavailableFinancialReportComparison(
+	current: FinancialReport,
+	periods: ComparisonPeriods
+): FinancialReportComparison {
+	return {
+		periods,
+		currencies: current.summaries.map((summary) => ({
+			currency: summary.currency,
+			metrics: buildUnavailableCurrencyMetrics(summary)
+		}))
+	};
+}
+
+export function buildCategoryBarItems(
+	categories: CategoryBreakdown[],
+	total: DecimalAmount,
+	limit?: number
+): CategoryBarItem[] {
+	const totalCents = parseAmount(total);
+	const sortedCategories = [...categories].sort((left, right) => {
+		const amountDifference = parseAmount(right.amount) - parseAmount(left.amount);
+		if (amountDifference !== 0n) return amountDifference > 0n ? 1 : -1;
+		return left.categoryName.localeCompare(right.categoryName);
+	});
+	const visibleCategories = limit === undefined ? sortedCategories : sortedCategories.slice(0, limit);
+
+	return visibleCategories.map((category, index) => ({
+		categoryId: category.categoryId,
+		categoryName: category.categoryName,
+		metric: category.metric,
+		amount: formatAmount(parseAmount(category.amount)),
+		share: totalCents === 0n ? '0.0' : formatPercentage(parseAmount(category.amount), totalCents),
+		rank: index + 1
+	}));
+}
+
 function buildCurrencyMetrics(
 	current: FinancialReport,
 	previous: FinancialReport,
@@ -44,6 +82,24 @@ function buildCurrencyMetrics(
 			currentSummary?.[metric] ?? '0.00',
 			previousSummary?.[metric] ?? '0.00'
 		);
+	}
+
+	return metrics;
+}
+
+function buildUnavailableCurrencyMetrics(
+	summary: FinancialReport['summaries'][number]
+): Record<ReportMetric, MetricComparison> {
+	const metrics = {} as Record<ReportMetric, MetricComparison>;
+
+	for (const metric of reportMetrics) {
+		metrics[metric] = {
+			current: formatAmount(parseAmount(summary[metric])),
+			previous: '0.00',
+			difference: formatAmount(parseAmount(summary[metric])),
+			percentage: null,
+			direction: 'unavailable'
+		};
 	}
 
 	return metrics;
