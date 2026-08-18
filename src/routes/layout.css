@@ -2,13 +2,56 @@
 @plugin '@tailwindcss/forms';
 @plugin '@tailwindcss/typography';
 
+@font-face {
+	font-family: 'IBM Plex Sans';
+	src: url('/fonts/ibm-plex-sans/IBMPlexSans-Variable.woff2') format('woff2');
+	font-style: normal;
+	font-weight: 400 700;
+	font-display: swap;
+}
+
 :root {
+	--color-canvas: #0b0d0b;
+	--color-surface: #121511;
+	--color-surface-raised: #191d18;
+	--color-border: #343a31;
+	--color-text: #f2efe7;
+	--color-text-muted: #aaa99f;
+	--color-accent: #e3b65d;
+	--color-accent-strong: #f0ca78;
+	--color-income: #91b99a;
+	--color-expense: #df8c7d;
+	--color-focus: #f5d58d;
+
+	--space-1: 0.25rem;
+	--space-2: 0.5rem;
+	--space-3: 0.75rem;
+	--space-4: 1rem;
+	--space-6: 1.5rem;
+	--space-8: 2rem;
+	--space-12: 3rem;
+
+	--radius-sm: 0.5rem;
+	--radius-md: 0.75rem;
+	--radius-lg: 1rem;
+
+	--sidebar-width: 17rem;
+	--bottom-nav-height: 4.5rem;
+	--touch-target-min: 2.75rem;
+
 	font-family:
-		Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-	color: #e8edf5;
-	background: #10141b;
+		'IBM Plex Sans', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+	color: var(--color-text);
+	background: var(--color-canvas);
+	color-scheme: dark;
 	font-synthesis: none;
 	text-rendering: optimizeLegibility;
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
 }
 
 body {
@@ -16,8 +59,8 @@ body {
 	min-width: 320px;
 	min-height: 100vh;
 	background:
-		radial-gradient(circle at top, rgb(31 51 78 / 45%), transparent 42rem),
-		#10141b;
+		radial-gradient(circle at top, rgb(70 61 34 / 22%), transparent 42rem),
+		var(--color-canvas);
 }
 
 button,
@@ -43,8 +86,19 @@ button:focus-visible,
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible {
-	outline: 3px solid #7dd3fc;
+	outline: 3px solid var(--color-focus);
 	outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		scroll-behavior: auto !important;
+		transition-duration: 0.01ms !important;
+	}
 }
 
 .auth-shell,
