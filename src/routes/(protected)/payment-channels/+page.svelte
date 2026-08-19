@@ -1,5 +1,8 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import ConfirmDialog from '$lib/components/operations/ConfirmDialog.svelte';
+	import Button from '$lib/components/ui/Button.svelte';
+	import Surface from '$lib/components/ui/Surface.svelte';
 	import { listAccounts } from '$lib/accounts/account-service';
 	import type { Account } from '$lib/accounts/types';
 	import {
@@ -28,7 +31,7 @@
 	let mutatingId = $state<number | null>(null);
 	let mutationErrorId = $state<number | null>(null);
 	let mutationError = $state<string | null>(null);
-	let deleteDialog = $state<HTMLDialogElement | null>(null);
+	let deleteDialogOpen = $state(false);
 	let channelPendingDelete = $state<PaymentChannel | null>(null);
 	let form = $state<PaymentChannelInput>(createEmptyForm());
 
@@ -128,22 +131,18 @@
 	}
 
 	function openDeleteDialog(channel: PaymentChannel) {
-		if (mutatingId !== null || deleteDialog?.open) return;
+		if (mutatingId !== null || deleteDialogOpen) return;
 
 		channelPendingDelete = channel;
-		deleteDialog?.showModal();
+		deleteDialogOpen = true;
 	}
 
 	function closeDeleteDialog() {
-		deleteDialog?.close();
+		deleteDialogOpen = false;
 	}
 
 	function handleDeleteDialogClose() {
 		channelPendingDelete = null;
-	}
-
-	function handleDeleteDialogClick(event: MouseEvent) {
-		if (event.target === event.currentTarget) closeDeleteDialog();
 	}
 
 	async function confirmDelete() {
@@ -227,12 +226,32 @@
 	<title>Canales de pago | CashPT</title>
 </svelte:head>
 
-<main class="payment-channels-page">
+
+<main class="payment-channels-page catalog-page" aria-labelledby="payment-channels-page-title">
+	<header class="page-heading catalog-page-heading">
+		<div>
+			<p class="eyebrow">Catálogo operativo</p>
+			<h1 id="payment-channels-page-title">Canales de pago</h1>
+			<p class="muted-text">Vincula instrumentos de pago a tus cuentas bancarias activas.</p>
+		</div>
+	</header>
+
+	<div class="catalog-summary" aria-label="Resumen de canales de pago">
+		<div class="catalog-summary-item">
+			<span>Activos</span>
+			<strong>{activePaymentChannels.length}</strong>
+		</div>
+		<div class="catalog-summary-item">
+			<span>Archivados</span>
+			<strong>{archivedPaymentChannels.length}</strong>
+		</div>
+	</div>
+
 	<div class="payment-channels-content">
-		<section class="accounts-panel" aria-labelledby="create-payment-channel-title">
+		<Surface as="section" class="accounts-panel catalog-create-panel" aria-labelledby="create-payment-channel-title">
 			<div class="section-heading">
 				<h2 id="create-payment-channel-title">Nuevo canal de pago</h2>
-				<p class="muted-text">Vinculá tarjetas de débito, Yape o Plin a una cuenta bancaria activa.</p>
+				<p class="muted-text">Vincula tarjetas de débito, Yape o Plin a una cuenta bancaria activa.</p>
 			</div>
 
 			<form class="account-form" onsubmit={handleCreate}>
@@ -258,7 +277,7 @@
 						onchange={handleCreateAccountChange}
 						disabled={activeBankAccounts.length === 0 || submitting || mutatingId !== null}
 					>
-						<option value="">Seleccioná una cuenta</option>
+						<option value="">Selecciona una cuenta</option>
 						{#each activeBankAccounts as account (account.id)}
 							<option value={account.id}>{account.name} · {account.currency}</option>
 						{/each}
@@ -266,23 +285,23 @@
 				</div>
 
 				{#if activeBankAccounts.length === 0}
-					<p class="inline-error" role="alert">Necesitás una cuenta bancaria activa para crear un canal de pago.</p>
+					<p class="inline-error" role="alert">Necesitas una cuenta bancaria activa para crear un canal de pago.</p>
 				{/if}
 				{#if formError}
 					<p class="error-message" role="alert">{formError}</p>
 				{/if}
 
 				<div class="form-actions">
-					<button class="primary-button" type="submit" disabled={submitting || mutatingId !== null || form.accountId === 0}>
+					<Button class="primary-button" type="submit" disabled={submitting || mutatingId !== null || form.accountId === 0}>
 						{submitting ? 'Creando canal…' : 'Crear canal de pago'}
-					</button>
+					</Button>
 				</div>
 			</form>
-		</section>
+		</Surface>
 
-		<section class="accounts-panel" aria-labelledby="payment-channels-title">
+		<Surface as="section" class="accounts-panel catalog-list-panel" aria-labelledby="payment-channels-title">
 			<div class="section-heading">
-				<h2 id="payment-channels-title">Canales de pago</h2>
+				<h2 id="payment-channels-title">Tus canales de pago</h2>
 				<p class="muted-text">Los canales archivados se conservan para identificar el historial.</p>
 			</div>
 
@@ -291,18 +310,18 @@
 			{:else if loadError}
 				<div class="state-block">
 					<p class="error-message" role="alert">{loadError}</p>
-					<button class="secondary-button" type="button" onclick={() => void loadData()}>Reintentar</button>
+					<Button variant="secondary" class="secondary-button" type="button" onclick={() => void loadData()}>Reintentar</Button>
 				</div>
 			{:else}
 				<div class="account-groups">
 					<section class="account-group" aria-labelledby="active-payment-channels-title">
 						<div class="group-heading">
 							<h3 id="active-payment-channels-title">Activos</h3>
-							<span>{activePaymentChannels.length}</span>
+							<span aria-label={`${activePaymentChannels.length} canales activos`}>{activePaymentChannels.length}</span>
 						</div>
 
 						{#if activePaymentChannels.length === 0}
-							<p class="empty-state">Todavía no tenés canales de pago activos.</p>
+							<p class="empty-state">Todavía no tienes canales de pago activos.</p>
 						{:else}
 							<ul class="account-list">
 								{#each activePaymentChannels as channel (channel.id)}
@@ -315,11 +334,11 @@
 					<section class="account-group" aria-labelledby="archived-payment-channels-title">
 						<div class="group-heading">
 							<h3 id="archived-payment-channels-title">Archivados</h3>
-							<span>{archivedPaymentChannels.length}</span>
+							<span aria-label={`${archivedPaymentChannels.length} canales archivados`}>{archivedPaymentChannels.length}</span>
 						</div>
 
 						{#if archivedPaymentChannels.length === 0}
-							<p class="empty-state">No tenés canales de pago archivados.</p>
+							<p class="empty-state">No tienes canales de pago archivados.</p>
 						{:else}
 							<ul class="account-list">
 								{#each archivedPaymentChannels as channel (channel.id)}
@@ -330,14 +349,14 @@
 					</section>
 				</div>
 			{/if}
-		</section>
+		</Surface>
 	</div>
 </main>
 
 {#snippet paymentChannelCard(channel: PaymentChannel)}
 	<li class="account-card" class:account-card-editing={editingId === channel.id} class:is-archived={channel.is_archived}>
 		{#if editingId === channel.id}
-			<form class="account-edit-form" onsubmit={(event) => handleUpdate(event, channel.id)}>
+			<form class="account-edit-form" aria-label={`Editar canal de pago ${channel.name}`} onsubmit={(event) => handleUpdate(event, channel.id)}>
 				<div class="account-edit-heading">
 					<strong>Editar canal de pago</strong>
 					<span>{channel.name}</span>
@@ -372,17 +391,17 @@
 				</div>
 
 				{#if channel.movement_count > 0}
-					<p class="account-protection-note">Tiene {channel.movement_count} movimiento{channel.movement_count === 1 ? '' : 's'}. La cuenta y la eliminación están protegidas.</p>
+					<p class="account-protection-note">Tienes {channel.movement_count} movimiento{channel.movement_count === 1 ? '' : 's'}. La cuenta y la eliminación están protegidas.</p>
 				{/if}
 				{#if editingError}
 					<p class="inline-error" role="alert">{editingError}</p>
 				{/if}
 
-				<div class="account-actions">
-					<button class="primary-button compact-button" type="submit" disabled={mutatingId !== null}>
+				<div class="account-actions" aria-label={`Acciones para ${channel.name}`}>
+					<Button class="primary-button compact-button" type="submit" disabled={mutatingId !== null}>
 						{mutatingId === channel.id ? 'Guardando…' : 'Guardar cambios'}
-					</button>
-					<button class="secondary-button compact-button" type="button" onclick={cancelEditing} disabled={mutatingId !== null}>Cancelar</button>
+					</Button>
+					<Button variant="secondary" class="secondary-button compact-button" type="button" onclick={cancelEditing} disabled={mutatingId !== null}>Cancelar</Button>
 				</div>
 			</form>
 		{:else}
@@ -394,22 +413,25 @@
 						{#if channel.is_archived}
 							<span class="account-status-badge"><span aria-hidden="true">●</span> Archivado</span>
 						{/if}
+						{#if channel.movement_count > 0}
+							<span class="account-status-badge">{channel.movement_count} movimiento{channel.movement_count === 1 ? '' : 's'}</span>
+						{/if}
 					</div>
 				</div>
 			</div>
 
 			<div class="payment-channel-account">Cuenta: {getAccountLabel(channel.account_id)}</div>
 			{#if channel.movement_count > 0}
-				<p class="account-protection-note">Tiene {channel.movement_count} movimiento{channel.movement_count === 1 ? '' : 's'}. La cuenta y la eliminación están protegidas.</p>
+				<p class="account-protection-note">Tienes {channel.movement_count} movimiento{channel.movement_count === 1 ? '' : 's'}. La cuenta y la eliminación están protegidas.</p>
 			{/if}
 
-			<div class="account-actions">
-				<button class="secondary-button compact-button" type="button" onclick={() => startEditing(channel)} disabled={mutatingId !== null}>Editar</button>
-				<button class="secondary-button compact-button" type="button" onclick={() => void handleArchive(channel)} disabled={mutatingId !== null}>
+			<div class="account-actions" aria-label={`Acciones para ${channel.name}`}>
+				<Button variant="secondary" class="secondary-button compact-button" type="button" onclick={() => startEditing(channel)} disabled={mutatingId !== null}>Editar</Button>
+				<Button variant="secondary" class="secondary-button compact-button" type="button" onclick={() => void handleArchive(channel)} disabled={mutatingId !== null}>
 					{channel.is_archived ? 'Reactivar' : 'Archivar'}
-				</button>
+				</Button>
 				{#if channel.movement_count === 0}
-					<button class="danger-button compact-button" type="button" onclick={() => openDeleteDialog(channel)} disabled={mutatingId !== null}>Eliminar</button>
+					<Button variant="secondary" class="danger-button compact-button" type="button" onclick={() => openDeleteDialog(channel)} disabled={mutatingId !== null}>Eliminar</Button>
 				{/if}
 			</div>
 
@@ -420,28 +442,12 @@
 	</li>
 {/snippet}
 
-<dialog
-	bind:this={deleteDialog}
-	class="delete-dialog"
-	aria-labelledby="delete-payment-channel-dialog-title"
-	aria-describedby="delete-payment-channel-dialog-description"
-	onclick={handleDeleteDialogClick}
+<ConfirmDialog
+	bind:open={deleteDialogOpen}
+	title="¿Eliminar este canal de pago?"
+	description={`El canal ${channelPendingDelete?.name ?? ''} se eliminará permanentemente.`}
+	confirmLabel="Eliminar canal"
+	confirming={mutatingId === channelPendingDelete?.id}
+	onconfirm={() => void confirmDelete()}
 	onclose={handleDeleteDialogClose}
->
-	<form method="dialog" class="delete-dialog-content">
-		<div>
-			<p class="eyebrow">Confirmar eliminación</p>
-			<h2 id="delete-payment-channel-dialog-title">¿Eliminar este canal de pago?</h2>
-			<p id="delete-payment-channel-dialog-description" class="muted-text">
-				El canal <strong>{channelPendingDelete?.name}</strong> se eliminará permanentemente.
-			</p>
-		</div>
-
-		<div class="delete-dialog-actions">
-			<button class="secondary-button" value="cancel">Cancelar</button>
-			<button class="danger-button" type="button" onclick={() => void confirmDelete()} disabled={mutatingId !== null}>
-				{mutatingId === channelPendingDelete?.id ? 'Eliminando…' : 'Eliminar canal'}
-			</button>
-		</div>
-	</form>
-</dialog>
+/>

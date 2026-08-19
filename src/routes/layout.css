@@ -682,6 +682,323 @@ textarea {
 	text-align: center;
 }
 
+/* Accounts use the visual tokens without changing the shared legacy routes. */
+.accounts-management-page {
+	width: min(100%, 72rem);
+	margin: 0 auto;
+	padding: var(--space-8) var(--space-6) var(--space-12);
+	color: var(--color-text);
+}
+
+.accounts-management-page .accounts-header {
+	margin-bottom: var(--space-6);
+}
+
+.accounts-management-page .accounts-header-copy {
+	max-width: 42rem;
+}
+
+.accounts-management-page .accounts-header-actions {
+	display: flex;
+	flex-shrink: 0;
+	gap: var(--space-3);
+}
+
+.accounts-management-page .accounts-summary {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: var(--space-3);
+	margin-bottom: var(--space-6);
+}
+
+.accounts-management-page .accounts-summary-item {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--space-4);
+	padding: var(--space-4);
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius-md);
+	background: var(--color-surface-raised);
+}
+
+.accounts-management-page .accounts-summary-item span,
+.accounts-management-page .account-balance-label {
+	color: var(--color-text-muted);
+	font-size: 0.85rem;
+	font-weight: 600;
+}
+
+.accounts-management-page .accounts-summary-item strong {
+	color: var(--color-accent-strong);
+	font-size: 1.25rem;
+}
+
+.accounts-management-page .accounts-panel {
+	padding: var(--space-6);
+	border-color: var(--color-border);
+	background: var(--color-surface);
+}
+
+.accounts-management-page .section-heading h2,
+.accounts-management-page .group-heading h3,
+.accounts-management-page .account-edit-heading strong,
+.accounts-management-page .account-card strong {
+	color: var(--color-text);
+}
+
+.accounts-management-page .section-heading .muted-text {
+	color: var(--color-text-muted);
+}
+
+.accounts-management-page .form-field input,
+.accounts-management-page .form-field select {
+	border-color: var(--color-border);
+	color: var(--color-text);
+	background: var(--color-surface-raised);
+}
+
+.accounts-management-page .form-field input:focus,
+.accounts-management-page .form-field select:focus {
+	border-color: var(--color-accent);
+}
+
+.accounts-management-page .primary-button {
+	color: var(--color-on-accent);
+	background: var(--color-accent);
+}
+
+.accounts-management-page .primary-button:hover:not(:disabled) {
+	background: var(--color-accent-strong);
+}
+
+.accounts-management-page .secondary-button {
+	color: var(--color-text);
+	border-color: var(--color-border);
+	background: var(--color-surface-raised);
+}
+
+.accounts-management-page .secondary-button:hover:not(:disabled) {
+	border-color: var(--color-accent);
+	background: var(--color-surface-raised);
+}
+
+.accounts-management-page .danger-button {
+	color: var(--color-expense);
+	border-color: rgb(223 140 125 / 55%);
+	background: transparent;
+}
+
+.accounts-management-page .danger-button:hover:not(:disabled) {
+	background: rgb(223 140 125 / 10%);
+}
+
+.accounts-management-page .account-card {
+	border-color: var(--color-border);
+	background: var(--color-surface-raised);
+}
+
+.accounts-management-page .account-card-editing {
+	border-color: var(--color-accent);
+}
+
+.accounts-management-page .account-edit-heading span,
+.accounts-management-page .account-type {
+	color: var(--color-text-muted);
+}
+
+.accounts-management-page .account-balance {
+	color: var(--color-accent-strong);
+}
+
+.accounts-management-page .account-type-badge {
+	color: var(--color-accent-strong);
+	border-color: rgb(227 182 93 / 55%);
+	background: rgb(227 182 93 / 10%);
+}
+
+.accounts-management-page .account-type-badge.account-type-bank {
+	color: var(--color-income);
+	border-color: rgb(145 185 154 / 55%);
+	background: rgb(145 185 154 / 10%);
+}
+
+.accounts-management-page .account-type-icon {
+	color: var(--color-canvas);
+	background: var(--color-accent);
+}
+
+.accounts-management-page .account-type-badge.account-type-bank .account-type-icon {
+	background: var(--color-income);
+}
+
+.accounts-management-page .account-status-badge {
+	color: var(--color-accent-strong);
+	border-color: rgb(227 182 93 / 55%);
+	background: rgb(227 182 93 / 10%);
+}
+
+.accounts-management-page .account-protection-note {
+	border-left-color: var(--color-accent);
+	color: var(--color-accent-strong);
+	background: rgb(227 182 93 / 10%);
+}
+
+.accounts-management-page .inline-error,
+.accounts-management-page .error-message {
+	color: var(--color-expense);
+}
+
+.accounts-management-page .empty-state {
+	border-color: var(--color-border);
+	color: var(--color-text-muted);
+}
+
+.accounts-management-page .state-block {
+	justify-items: stretch;
+}
+
+.catalog-page {
+	color: var(--color-text);
+	padding-top: var(--space-8);
+}
+
+.catalog-page .catalog-page-heading {
+	margin-bottom: var(--space-6);
+}
+
+.catalog-page .catalog-summary {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: var(--space-3);
+	margin-bottom: var(--space-6);
+}
+
+.catalog-page .catalog-summary-item {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--space-4);
+	padding: var(--space-4);
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius-md);
+	background: var(--color-surface-raised);
+}
+
+.catalog-page .catalog-summary-item span {
+	color: var(--color-text-muted);
+	font-size: 0.85rem;
+	font-weight: 600;
+}
+
+.catalog-page .catalog-summary-item strong {
+	color: var(--color-accent-strong);
+	font-size: 1.25rem;
+}
+
+.catalog-page .accounts-panel {
+	padding: var(--space-6);
+	border-color: var(--color-border);
+	background: var(--color-surface);
+}
+
+.catalog-page .section-heading h2,
+.catalog-page .group-heading h3,
+.catalog-page .account-edit-heading strong,
+.catalog-page .account-card strong {
+	color: var(--color-text);
+}
+
+.catalog-page .section-heading .muted-text,
+.catalog-page .payment-channel-account,
+.catalog-page .account-edit-heading span,
+.catalog-page .account-type {
+	color: var(--color-text-muted);
+}
+
+.catalog-page .form-field input,
+.catalog-page .form-field select {
+	border-color: var(--color-border);
+	color: var(--color-text);
+	background: var(--color-surface-raised);
+}
+
+.catalog-page .form-field input:focus,
+.catalog-page .form-field select:focus {
+	border-color: var(--color-accent);
+}
+
+.catalog-page .primary-button {
+	color: var(--color-on-accent);
+	background: var(--color-accent);
+}
+
+.catalog-page .primary-button:hover:not(:disabled) {
+	background: var(--color-accent-strong);
+}
+
+.catalog-page .secondary-button {
+	color: var(--color-text);
+	border-color: var(--color-border);
+	background: var(--color-surface-raised);
+}
+
+.catalog-page .secondary-button:hover:not(:disabled) {
+	border-color: var(--color-accent);
+	background: var(--color-surface-raised);
+}
+
+.catalog-page .danger-button {
+	color: var(--color-expense);
+	border-color: rgb(223 140 125 / 55%);
+	background: transparent;
+}
+
+.catalog-page .danger-button:hover:not(:disabled) {
+	background: rgb(223 140 125 / 10%);
+}
+
+.catalog-page .account-card {
+	border-color: var(--color-border);
+	background: var(--color-surface-raised);
+}
+
+.catalog-page .account-card-editing {
+	border-color: var(--color-accent);
+}
+
+.catalog-page .account-type-badge {
+	color: var(--color-accent-strong);
+	border-color: rgb(227 182 93 / 55%);
+	background: rgb(227 182 93 / 10%);
+}
+
+.catalog-page .account-status-badge {
+	color: var(--color-accent-strong);
+	border-color: rgb(227 182 93 / 55%);
+	background: rgb(227 182 93 / 10%);
+}
+
+.catalog-page .account-protection-note {
+	border-left-color: var(--color-accent);
+	color: var(--color-accent-strong);
+	background: rgb(227 182 93 / 10%);
+}
+
+.catalog-page .inline-error,
+.catalog-page .error-message {
+	color: var(--color-expense);
+}
+
+.catalog-page .empty-state {
+	border-color: var(--color-border);
+	color: var(--color-text-muted);
+}
+
+.catalog-page .state-block {
+	justify-items: stretch;
+}
+
 .state-block {
 	display: grid;
 	justify-items: start;
@@ -1203,6 +1520,19 @@ textarea {
 		flex-direction: column;
 	}
 
+	.accounts-management-page .accounts-header-actions,
+	.accounts-management-page .accounts-header-actions .secondary-button {
+		width: 100%;
+	}
+
+	.accounts-management-page .accounts-summary {
+		margin-bottom: var(--space-4);
+	}
+
+	.catalog-page .catalog-summary {
+		margin-bottom: var(--space-4);
+	}
+
 	.accounts-header .account-row {
 		width: 100%;
 	}
@@ -1259,6 +1589,26 @@ textarea {
 
 	.accounts-panel {
 		padding: 1rem;
+	}
+
+	.accounts-management-page .accounts-summary {
+		grid-template-columns: 1fr;
+	}
+
+	.accounts-management-page .accounts-panel {
+		padding: var(--space-4);
+	}
+
+	.accounts-management-page {
+		padding: var(--space-6) var(--space-4) var(--space-8);
+	}
+
+	.catalog-page .catalog-summary {
+		grid-template-columns: 1fr;
+	}
+
+	.catalog-page .accounts-panel {
+		padding: var(--space-4);
 	}
 
 	.form-grid {
@@ -1329,6 +1679,14 @@ textarea {
 
 	.account-actions {
 		width: 100%;
+	}
+
+	.accounts-management-page .account-actions .ui-button {
+		flex: 1 1 100%;
+	}
+
+	.catalog-page .account-actions .ui-button {
+		flex: 1 1 100%;
 	}
 
 	.account-actions button {

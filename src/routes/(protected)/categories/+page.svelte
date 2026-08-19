@@ -1,5 +1,8 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import ConfirmDialog from '$lib/components/operations/ConfirmDialog.svelte';
+	import Button from '$lib/components/ui/Button.svelte';
+	import Surface from '$lib/components/ui/Surface.svelte';
 	import {
 		createCategory,
 		deleteCategory,
@@ -25,7 +28,7 @@
 	let mutatingId = $state<number | null>(null);
 	let mutationErrorId = $state<number | null>(null);
 	let mutationError = $state<string | null>(null);
-	let deleteDialog = $state<HTMLDialogElement | null>(null);
+	let deleteDialogOpen = $state(false);
 	let categoryPendingDelete = $state<Category | null>(null);
 	let form = $state<CategoryInput>(createEmptyForm());
 
@@ -117,22 +120,18 @@
 	}
 
 	function openDeleteDialog(category: Category) {
-		if (mutatingId !== null || deleteDialog?.open) return;
+		if (mutatingId !== null || deleteDialogOpen) return;
 
 		categoryPendingDelete = category;
-		deleteDialog?.showModal();
+		deleteDialogOpen = true;
 	}
 
 	function closeDeleteDialog() {
-		deleteDialog?.close();
+		deleteDialogOpen = false;
 	}
 
 	function handleDeleteDialogClose() {
 		categoryPendingDelete = null;
-	}
-
-	function handleDeleteDialogClick(event: MouseEvent) {
-		if (event.target === event.currentTarget) closeDeleteDialog();
 	}
 
 	async function confirmDelete() {
@@ -186,7 +185,7 @@
 {#snippet categoryCard(category: Category)}
 	<li class="account-card" class:account-card-editing={editingId === category.id} class:is-archived={category.is_archived}>
 		{#if editingId === category.id}
-			<form class="account-edit-form" onsubmit={(event) => handleUpdate(event, category.id)}>
+			<form class="account-edit-form" aria-label={`Editar categoría ${category.name}`} onsubmit={(event) => handleUpdate(event, category.id)}>
 				<div class="account-edit-heading">
 					<strong>Editar categoría</strong>
 					<span>{category.name}</span>
@@ -207,20 +206,20 @@
 				</div>
 
 				{#if category.movement_count > 0}
-					<p class="account-protection-note">Tiene {category.movement_count} movimiento{category.movement_count === 1 ? '' : 's'}. El tipo y la eliminación están protegidos.</p>
+					<p class="account-protection-note">Tienes {category.movement_count} movimiento{category.movement_count === 1 ? '' : 's'}. El tipo y la eliminación están protegidos.</p>
 				{/if}
 
 				{#if editingError}
 					<p class="inline-error" role="alert">{editingError}</p>
 				{/if}
 
-				<div class="account-actions">
-					<button class="primary-button compact-button" type="submit" disabled={mutatingId !== null}>
+				<div class="account-actions" aria-label={`Acciones para ${category.name}`}>
+					<Button class="primary-button compact-button" type="submit" disabled={mutatingId !== null}>
 						{mutatingId === category.id ? 'Guardando…' : 'Guardar cambios'}
-					</button>
-					<button class="secondary-button compact-button" type="button" onclick={cancelEditing} disabled={mutatingId !== null}>
+					</Button>
+					<Button variant="secondary" class="secondary-button compact-button" type="button" onclick={cancelEditing} disabled={mutatingId !== null}>
 						Cancelar
-					</button>
+					</Button>
 				</div>
 			</form>
 		{:else}
@@ -232,21 +231,24 @@
 						{#if category.is_archived}
 							<span class="account-status-badge"><span aria-hidden="true">●</span> Archivada</span>
 						{/if}
+						{#if category.movement_count > 0}
+							<span class="account-status-badge">{category.movement_count} movimiento{category.movement_count === 1 ? '' : 's'}</span>
+						{/if}
 					</div>
 				</div>
 			</div>
 
-			<div class="account-actions">
-				<button class="secondary-button compact-button" type="button" onclick={() => startEditing(category)} disabled={mutatingId !== null}>
+			<div class="account-actions" aria-label={`Acciones para ${category.name}`}>
+				<Button variant="secondary" class="secondary-button compact-button" type="button" onclick={() => startEditing(category)} disabled={mutatingId !== null}>
 					Editar
-				</button>
-				<button class="secondary-button compact-button" type="button" onclick={() => void handleArchive(category)} disabled={mutatingId !== null}>
+				</Button>
+				<Button variant="secondary" class="secondary-button compact-button" type="button" onclick={() => void handleArchive(category)} disabled={mutatingId !== null}>
 					{category.is_archived ? 'Reactivar' : 'Archivar'}
-				</button>
+				</Button>
 				{#if category.movement_count === 0}
-					<button class="danger-button compact-button" type="button" onclick={() => openDeleteDialog(category)} disabled={mutatingId !== null}>
+					<Button variant="secondary" class="danger-button compact-button" type="button" onclick={() => openDeleteDialog(category)} disabled={mutatingId !== null}>
 						Eliminar
-					</button>
+					</Button>
 				{/if}
 			</div>
 
@@ -257,42 +259,46 @@
 	</li>
 {/snippet}
 
-<dialog
-	bind:this={deleteDialog}
-	class="delete-dialog"
-	aria-labelledby="delete-category-dialog-title"
-	aria-describedby="delete-category-dialog-description"
-	onclick={handleDeleteDialogClick}
+<ConfirmDialog
+	bind:open={deleteDialogOpen}
+	title="¿Eliminar esta categoría?"
+	description={`La categoría ${categoryPendingDelete?.name ?? ''} se eliminará permanentemente.`}
+	confirmLabel="Eliminar categoría"
+	confirming={mutatingId === categoryPendingDelete?.id}
+	onconfirm={() => void confirmDelete()}
 	onclose={handleDeleteDialogClose}
->
-	<form method="dialog" class="delete-dialog-content">
-		<div>
-			<p class="eyebrow">Confirmar eliminación</p>
-			<h2 id="delete-category-dialog-title">¿Eliminar esta categoría?</h2>
-			<p id="delete-category-dialog-description" class="muted-text">
-				La categoría <strong>{categoryPendingDelete?.name}</strong> se eliminará permanentemente.
-			</p>
-		</div>
-
-		<div class="delete-dialog-actions">
-			<button class="secondary-button" value="cancel">Cancelar</button>
-			<button class="danger-button" type="button" onclick={() => void confirmDelete()} disabled={mutatingId !== null}>
-				{mutatingId === categoryPendingDelete?.id ? 'Eliminando…' : 'Eliminar categoría'}
-			</button>
-		</div>
-	</form>
-</dialog>
+/>
 
 <svelte:head>
 	<title>Categorías | CashPT</title>
 </svelte:head>
 
-<main class="accounts-page">
+
+<main class="accounts-page categories-page catalog-page" aria-labelledby="categories-page-title">
+	<header class="page-heading catalog-page-heading">
+		<div>
+			<p class="eyebrow">Catálogo operativo</p>
+			<h1 id="categories-page-title">Categorías</h1>
+			<p class="muted-text">Organiza tus ingresos y gastos con categorías personales.</p>
+		</div>
+	</header>
+
+	<div class="catalog-summary" aria-label="Resumen de categorías">
+		<div class="catalog-summary-item">
+			<span>Activas</span>
+			<strong>{activeCategories.length}</strong>
+		</div>
+		<div class="catalog-summary-item">
+			<span>Archivadas</span>
+			<strong>{archivedCategories.length}</strong>
+		</div>
+	</div>
+
 	<div class="accounts-content">
-		<section class="accounts-panel" aria-labelledby="create-category-title">
+		<Surface as="section" class="accounts-panel catalog-create-panel" aria-labelledby="create-category-title">
 			<div class="section-heading">
 				<h2 id="create-category-title">Nueva categoría</h2>
-				<p class="muted-text">Usá nombres claros para clasificar tus ingresos y gastos.</p>
+				<p class="muted-text">Usa nombres claros para clasificar tus ingresos y gastos.</p>
 			</div>
 
 			<form class="account-form" onsubmit={handleCreate}>
@@ -315,16 +321,16 @@
 				{/if}
 
 				<div class="form-actions">
-					<button class="primary-button" type="submit" disabled={submitting || mutatingId !== null}>
+					<Button class="primary-button" type="submit" disabled={submitting || mutatingId !== null}>
 						{submitting ? 'Creando categoría…' : 'Crear categoría'}
-					</button>
+					</Button>
 				</div>
 			</form>
-		</section>
+		</Surface>
 
-		<section class="accounts-panel" aria-labelledby="categories-title">
+		<Surface as="section" class="accounts-panel catalog-list-panel" aria-labelledby="categories-title">
 			<div class="section-heading">
-				<h2 id="categories-title">Categorías</h2>
+				<h2 id="categories-title">Tus categorías</h2>
 				<p class="muted-text">Las categorías archivadas se conservan para el historial.</p>
 			</div>
 
@@ -333,18 +339,18 @@
 			{:else if loadError}
 				<div class="state-block">
 					<p class="error-message" role="alert">{loadError}</p>
-					<button class="secondary-button" type="button" onclick={() => void loadCategories()}>Reintentar</button>
+					<Button variant="secondary" class="secondary-button" type="button" onclick={() => void loadCategories()}>Reintentar</Button>
 				</div>
 			{:else}
 				<div class="account-groups">
 					<section class="account-group" aria-labelledby="active-categories-title">
 						<div class="group-heading">
 							<h3 id="active-categories-title">Activas</h3>
-							<span>{activeCategories.length}</span>
+							<span aria-label={`${activeCategories.length} categorías activas`}>{activeCategories.length}</span>
 						</div>
 
 						{#if activeCategories.length === 0}
-							<p class="empty-state">Todavía no tenés categorías activas.</p>
+							<p class="empty-state">Todavía no tienes categorías activas.</p>
 						{:else}
 							<ul class="account-list">
 								{#each activeCategories as category (category.id)}
@@ -357,11 +363,11 @@
 					<section class="account-group" aria-labelledby="archived-categories-title">
 						<div class="group-heading">
 							<h3 id="archived-categories-title">Archivadas</h3>
-							<span>{archivedCategories.length}</span>
+							<span aria-label={`${archivedCategories.length} categorías archivadas`}>{archivedCategories.length}</span>
 						</div>
 
 						{#if archivedCategories.length === 0}
-							<p class="empty-state">No tenés categorías archivadas.</p>
+							<p class="empty-state">No tienes categorías archivadas.</p>
 						{:else}
 							<ul class="account-list">
 								{#each archivedCategories as category (category.id)}
@@ -372,6 +378,6 @@
 					</section>
 				</div>
 			{/if}
-		</section>
+		</Surface>
 	</div>
 </main>
