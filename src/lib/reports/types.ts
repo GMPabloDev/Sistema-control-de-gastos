@@ -1,4 +1,5 @@
 import type { Currency } from '$lib/accounts/types';
+import type { BudgetProgress } from '$lib/budgets/types';
 
 export const reportPresets = ['current-month', 'previous-month', 'current-year'] as const;
 export type ReportPreset = (typeof reportPresets)[number];
@@ -108,3 +109,5 @@ export type ReportServiceResult<T> = {
 	data: T | null;
 	error: string | null;
 };
+
+export type BudgetProgressServiceResult = ReportServiceResult<BudgetProgress[]>;

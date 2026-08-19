@@ -9,6 +9,7 @@ export type Category = {
 	is_archived: boolean;
 	created_at: string;
 	movement_count: number;
+	budget_count: number;
 };
 
 export type CategoryInput = {

@@ -1,7 +1,8 @@
 import { supabase } from '$lib/supabase/client';
 import { categoryTypes, type Category, type CategoryInput, type CategoryServiceResult } from './types';
 
-const categorySelect = 'id, user_id, name, type, is_archived, created_at, movement_count';
+const categorySelect =
+	'id, user_id, name, type, is_archived, created_at, movement_count, budget_count';
 const categoryWriteSelect = 'id';
 
 export async function listCategories(): Promise<CategoryServiceResult<Category[]>> {
@@ -111,13 +112,19 @@ export async function deleteCategory(categoryId: number): Promise<CategoryServic
 	return { data: null, error: null };
 }
 
-type CategoryRow = Omit<Category, 'id' | 'movement_count'> & {
+type CategoryRow = Omit<Category, 'id' | 'movement_count' | 'budget_count'> & {
 	id: number | string;
 	movement_count: number | string;
+	budget_count: number | string;
 };
 
 function normalizeCategory(row: CategoryRow): Category {
-	return { ...row, id: Number(row.id), movement_count: Number(row.movement_count) };
+	return {
+		...row,
+		id: Number(row.id),
+		movement_count: Number(row.movement_count),
+		budget_count: Number(row.budget_count)
+	};
 }
 
 async function getCategoryById(
@@ -162,6 +169,12 @@ function translateCategoryError(
 		return action === 'eliminar'
 			? 'No se puede eliminar una categoría que tiene movimientos.'
 			: 'No se puede cambiar el tipo de una categoría que tiene movimientos.';
+	}
+
+	if (error.message?.includes('CATEGORY_HAS_BUDGETS')) {
+		return action === 'eliminar'
+			? 'No se puede eliminar una categoría que tiene presupuestos.'
+			: 'No se puede cambiar el tipo de una categoría que tiene presupuestos.';
 	}
 
 	return `No se pudo ${action} la categoría. Intentá nuevamente.`;

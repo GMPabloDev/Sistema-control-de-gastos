@@ -1,4 +1,5 @@
 import { currencies, type Currency } from '$lib/accounts/types';
+import { getBudgetProgress } from '$lib/budgets/budget-service';
 import { supabase } from '$lib/supabase/client';
 import {
 	reportMetrics,
@@ -11,6 +12,7 @@ import {
 	type MonthlyTrendPoint,
 	type ReportMetric,
 	type ReportPeriod,
+	type BudgetProgressServiceResult,
 	type ReportServiceResult
 } from './types';
 import { getPreviousEquivalentPeriod, getReportPeriod, validateReportPeriod } from './report-period';
@@ -29,6 +31,7 @@ export type FinancialReportComparisonLoad = {
 	previousPeriod: ReportPeriod;
 	current: ReportServiceResult<FinancialReport>;
 	previous: ReportServiceResult<FinancialReport>;
+	budget: BudgetProgressServiceResult;
 };
 
 export async function getFinancialReportComparison(
@@ -41,13 +44,18 @@ export async function getFinancialReportComparison(
 			currentPeriod: period,
 			previousPeriod: period,
 			current: result,
-			previous: result
+			previous: result,
+			budget: result
 		};
 	}
 
 	const previousPeriod = getPreviousEquivalentPeriod(period);
-	const [current, previous] = await loadFinancialReports([period, previousPeriod], true);
-	return { currentPeriod: period, previousPeriod, current, previous };
+	const [financialResults, budget] = await Promise.all([
+		loadFinancialReports([period, previousPeriod], true),
+		getBudgetProgress(period, true)
+	]);
+	const [current, previous] = financialResults;
+	return { currentPeriod: period, previousPeriod, current, previous, budget };
 }
 
 export type DashboardReportLoad = {
@@ -57,19 +65,20 @@ export type DashboardReportLoad = {
 	current: ReportServiceResult<FinancialReport>;
 	previous: ReportServiceResult<FinancialReport>;
 	trend: ReportServiceResult<FinancialReport>;
+	budget: BudgetProgressServiceResult;
 };
 
 export async function getDashboardReports(referenceDate = new Date()): Promise<DashboardReportLoad> {
 	const currentPeriod = getReportPeriod('current-month', referenceDate);
 	const previousPeriod = getPreviousEquivalentPeriod(currentPeriod);
 	const trendPeriod = getReportPeriod('current-year', referenceDate);
-	const [current, previous, trend] = await loadFinancialReports([
-		currentPeriod,
-		previousPeriod,
-		trendPeriod
+	const [financialResults, budget] = await Promise.all([
+		loadFinancialReports([currentPeriod, previousPeriod, trendPeriod]),
+		getBudgetProgress(currentPeriod, false)
 	]);
+	const [current, previous, trend] = financialResults;
 
-	return { currentPeriod, previousPeriod, trendPeriod, current, previous, trend };
+	return { currentPeriod, previousPeriod, trendPeriod, current, previous, trend, budget };
 }
 
 async function loadFinancialReports(
