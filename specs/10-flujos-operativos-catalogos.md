@@ -1,6 +1,6 @@
 # SPEC 10 — Flujos operativos y catálogos
 
-> **Status:** Aprobado
+> **Status:** Implementado
 > **Depends on:** SPEC 09
 > **Date:** 2026-08-18
 > **Objective:** Rediseñar los flujos protegidos de cuentas, movimientos, transferencias y catálogos para que sean consistentes, claros y utilizables en móvil sin alterar las reglas financieras ni los contratos de Supabase.
