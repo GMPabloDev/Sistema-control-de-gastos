@@ -214,7 +214,7 @@
 		class:is-archived={account.is_archived}
 	>
 		{#if editingId === account.id}
-			<form class="account-edit-form" onsubmit={(event) => handleUpdate(event, account.id)}>
+			<form class="account-edit-form" aria-label={`Editar cuenta ${account.name}`} onsubmit={(event) => handleUpdate(event, account.id)}>
 				<div class="account-edit-heading">
 					<strong>Editar cuenta</strong>
 					<span>{account.name}</span>
@@ -272,7 +272,7 @@
 					<p class="inline-error" role="alert">{editingError}</p>
 				{/if}
 
-				<div class="account-actions">
+				<div class="account-actions" aria-label={`Acciones para ${account.name}`}>
 					<Button class="primary-button compact-button" type="submit" disabled={mutatingId !== null}>
 						{mutatingId === account.id ? 'Guardando…' : 'Guardar cambios'}
 					</Button>
@@ -299,12 +299,13 @@
 					</div>
 				</div>
 				<div class="account-balance">
+					<span class="account-balance-label">Saldo vigente</span>
 					<strong>{account.currency} {formatBalance(account.current_balance)}</strong>
-					<span class="account-type">Inicial: {formatBalance(account.opening_balance)}</span>
+					<span class="account-type">Saldo inicial: {formatBalance(account.opening_balance)}</span>
 				</div>
 			</div>
 
-			<div class="account-actions">
+			<div class="account-actions" aria-label={`Acciones para ${account.name}`}>
 				<Button variant="secondary" class="secondary-button compact-button" type="button" onclick={() => startEditing(account)} disabled={mutatingId !== null}>
 					Editar
 				</Button>
@@ -339,18 +340,31 @@
 	<title>Cuentas | CashPT</title>
 </svelte:head>
 
-<main class="accounts-page">
+<main class="accounts-page" aria-labelledby="accounts-page-title">
 	<header class="accounts-header">
-		<div>
+		<div class="accounts-header-copy">
 			<p class="eyebrow">Gestión operativa</p>
-			<h1>Cuentas</h1>
+			<h1 id="accounts-page-title">Cuentas</h1>
 			<p class="muted-text">Administra tus cuentas y sus saldos sin mezclar esta tarea con el análisis financiero.</p>
 		</div>
-		<a class="secondary-button" href="/">Volver al dashboard</a>
+		<div class="accounts-header-actions">
+			<a class="secondary-button" href="/">Volver al dashboard</a>
+		</div>
 	</header>
 
+	<div class="accounts-summary" aria-label="Resumen de cuentas">
+		<div class="accounts-summary-item">
+			<span>Activas</span>
+			<strong>{activeAccounts.length}</strong>
+		</div>
+		<div class="accounts-summary-item">
+			<span>Archivadas</span>
+			<strong>{archivedAccounts.length}</strong>
+		</div>
+	</div>
+
 	<div class="accounts-content">
-		<Surface as="section" class="accounts-panel" aria-labelledby="create-account-title">
+		<Surface as="section" class="accounts-panel accounts-create-panel" aria-labelledby="create-account-title">
 			<div class="section-heading">
 				<h2 id="create-account-title">Nueva cuenta</h2>
 				<p class="muted-text">El saldo inicial debe ser mayor o igual a cero.</p>
@@ -405,9 +419,9 @@
 			</form>
 		</Surface>
 
-		<Surface as="section" class="accounts-panel" aria-labelledby="accounts-title">
+		<Surface as="section" class="accounts-panel accounts-list-panel" aria-labelledby="accounts-title">
 			<div class="section-heading">
-				<h2 id="accounts-title">Cuentas</h2>
+				<h2 id="accounts-title">Tus cuentas</h2>
 				<p class="muted-text">El saldo vigente incluye los movimientos confirmados y respeta la moneda de cada cuenta.</p>
 			</div>
 
@@ -423,7 +437,7 @@
 					<section class="account-group" aria-labelledby="active-accounts-title">
 						<div class="group-heading">
 							<h3 id="active-accounts-title">Activas</h3>
-							<span>{activeAccounts.length}</span>
+							<span aria-label={`${activeAccounts.length} cuentas activas`}>{activeAccounts.length}</span>
 						</div>
 
 						{#if activeAccounts.length === 0}
@@ -440,7 +454,7 @@
 					<section class="account-group" aria-labelledby="archived-accounts-title">
 						<div class="group-heading">
 							<h3 id="archived-accounts-title">Archivadas</h3>
-							<span>{archivedAccounts.length}</span>
+							<span aria-label={`${archivedAccounts.length} cuentas archivadas`}>{archivedAccounts.length}</span>
 						</div>
 
 						{#if archivedAccounts.length === 0}
