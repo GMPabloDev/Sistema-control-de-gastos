@@ -1,16 +1,17 @@
 # SPEC 09 — Dashboard, tendencias y reportes visuales
 
-> **Status:** Aprobado
+> **Status:** Implementado
 > **Depends on:** SPEC 08
 > **Date:** 2026-08-18
-> **Objective:** Convertir `/` y `/reports` en un dashboard y reporte visual por moneda con comparativas automáticas, rankings por categoría y tendencias mensuales, reutilizando los contratos financieros existentes y sin rediseñar la gestión de cuentas.
+> **Objective:** Convertir `/` y `/reports` en un dashboard y reporte visual por moneda con comparativas automáticas, rankings por categoría y tendencias mensuales, separando la gestión existente de cuentas en `/accounts` sin rediseñar sus operaciones.
 
 ## Alcance
 
 **Incluye:**
 
-- Convertir `/` en un dashboard financiero situado antes de la gestión existente de cuentas.
-- Mantener en `/` la creación, edición, archivado, eliminación y listado de cuentas sin rediseñar sus formularios, tarjetas, diálogos ni operaciones.
+- Convertir `/` en un dashboard financiero sin mezclarlo con la gestión operativa de cuentas.
+- Mover a la ruta protegida `/accounts` la creación, edición, archivado, eliminación y listado de cuentas sin rediseñar sus formularios, tarjetas, diálogos ni operaciones.
+- Mostrar en `/` un acceso visible a `/accounts` con la etiqueta “Gestionar cuentas”.
 - Mostrar en `/` el resumen del mes actual por moneda con ingresos, gastos y resultado neto.
 - Mostrar en `/` comparativas de esos tres totales frente al período anterior equivalente, con diferencia exacta, porcentaje a un decimal y fechas de ambos períodos.
 - Mostrar en `/` rankings del top 5 de ingresos y gastos por categoría para la moneda seleccionada.
@@ -137,10 +138,11 @@ type ReportViewState = {
    - `TrendChart.svelte` para las tres líneas SVG.
    - `TrendDataTable.svelte` para “Ver datos” y valores exactos accesibles.
 6. Integrar los componentes compartidos en `src/routes/(protected)/reports/+page.svelte`, conservando los cuatro filtros existentes, mostrando las fechas del período de referencia, selector efímero de moneda, comparativas sólo de totales, barras por categoría, tendencia mensual y estados independientes.
-7. Integrar el dashboard en `src/routes/(protected)/+page.svelte`, colocando el resumen, comparativas, rankings top 5 y tendencia anual antes de la gestión actual de cuentas, sin modificar las operaciones ni los contratos de cuentas.
-8. Ajustar `src/routes/layout.css` para la nueva jerarquía visual, barras, SVG, selector, comparativas, tabla desplegable y estados responsive, usando los tokens de SPEC 08 y verificando `320px`, `768px`, `1024px` y `1280px`.
-9. Migrar a español de Perú el contenido financiero nuevo y de `/reports`, mantener intactos los textos operativos de cuentas reservados para SPEC 10 y conservar títulos, navegación, foco visible, semántica y reducción de movimiento.
-10. Integrar los estados de moneda sin actividad, períodos vacíos, errores parciales y reintentos independientes, eliminando únicamente el markup y CSS de reportes que haya quedado reemplazado y conservando funcional la sección de cuentas.
+7. Integrar el dashboard en `src/routes/(protected)/+page.svelte`, dejando `/` dedicado al análisis y añadiendo un acceso visible a `/accounts` sin modificar los contratos de cuentas.
+8. Crear `src/routes/(protected)/accounts/+page.svelte` moviendo el flujo existente de cuentas desde `/` sin rediseñar formularios, tarjetas, diálogos, servicios ni operaciones.
+9. Ajustar `src/routes/layout.css` para la nueva jerarquía visual, barras, SVG, selector, comparativas, tabla desplegable y estados responsive, usando los tokens de SPEC 08 y verificando `320px`, `768px`, `1024px` y `1280px`.
+10. Migrar a español de Perú el contenido financiero nuevo y de `/reports`, mantener intactos los textos operativos de cuentas y conservar títulos, navegación, foco visible, semántica y reducción de movimiento.
+11. Integrar los estados de moneda sin actividad, períodos vacíos, errores parciales y reintentos independientes, eliminando únicamente el markup y CSS de reportes que haya quedado reemplazado y conservando funcional la sección de cuentas en `/accounts`.
 
 Cada paso debe dejar la aplicación compilable y verificable con `bun test`, `bun run check` o `bun run build` según corresponda; no se añadirá una librería externa de gráficos.
 
@@ -165,14 +167,15 @@ Cada paso debe dejar la aplicación compilable y verificable con `bun test`, `bu
 - [ ] Si el período actual no tiene actividad pero la referencia sí, el reporte muestra valores actuales en cero y sus variaciones; si ambos están vacíos, muestra un estado vacío.
 - [ ] Durante una nueva carga no se presentan datos del período anterior como si pertenecieran al nuevo filtro.
 - [ ] Si falla la referencia pero el período actual carga, los datos actuales permanecen visibles, la comparación indica que no está disponible y puede reintentarse sin recargar todo el reporte.
-- [ ] `/` presenta el dashboard financiero antes de la gestión existente de cuentas.
+- [ ] `/` presenta únicamente el dashboard financiero y no contiene formularios, listados ni diálogos de cuentas.
+- [ ] `/accounts` contiene la gestión de cuentas protegida y conserva sus operaciones existentes.
 - [ ] El dashboard muestra por moneda ingresos, gastos y resultado neto del mes actual y los compara con el período anterior equivalente.
 - [ ] El dashboard muestra para la moneda seleccionada las cinco principales categorías de ingresos y las cinco de gastos del mes actual, con importe y participación sobre su total.
 - [ ] El dashboard muestra desde enero hasta el mes actual la tendencia mensual de ingreso, gasto y neto para la moneda seleccionada.
-- [ ] Un fallo de la referencia o de la tendencia anual no oculta el resumen mensual, los rankings disponibles ni la gestión de cuentas, y cada módulo fallido ofrece reintento independiente.
+- [ ] Un fallo de la referencia o de la tendencia anual no oculta el resumen mensual ni los rankings disponibles, y cada módulo fallido ofrece reintento independiente.
 - [ ] Crear, editar, archivar, reactivar y eliminar cuentas conserva el comportamiento implementado antes de SPEC 09.
 - [ ] Los formularios, tarjetas, diálogos, servicios y mensajes operativos de cuentas no se rediseñan ni se migran de idioma en esta spec.
-- [ ] El dashboard ofrece un acceso visible a `/reports`.
+- [ ] El dashboard ofrece accesos visibles a `/reports` y `/accounts`.
 - [ ] Barras y líneas tienen etiquetas, valores y leyendas textuales; el SVG no es la única fuente para interpretar los datos.
 - [ ] Ingreso, gasto, neto, dirección comparativa y moneda no se distinguen únicamente mediante color.
 - [ ] Selector de moneda, filtros, “Ver datos” y reintentos son operables con teclado, tienen nombre accesible, foco visible y objetivos táctiles mínimos de `44 × 44px`.
@@ -200,8 +203,9 @@ Cada paso debe dejar la aplicación compilable y verificable con `bun test`, `bu
 - **Sí:** usar un selector de moneda compartido por cada bloque de análisis, con PEN como primera opción cuando tenga datos.
 - **No:** apilar todos los gráficos por moneda. Duplicaría la longitud de Inicio y Reportes.
 - **No:** persistir la moneda o los filtros. Son estados efímeros y cada entrada comienza desde el mes actual.
-- **Sí:** conservar `/` como dashboard seguido por la gestión de cuentas.
-- **No:** mover cuentas a otra ruta o rediseñar sus operaciones. Ese trabajo permanece en SPEC 10.
+- **Sí:** dedicar `/` al dashboard y mover toda la gestión existente a `/accounts` para separar análisis y operaciones.
+- **No:** añadir una entrada nueva a la navegación global. El acceso a `/accounts` será un botón visible dentro del dashboard.
+- **No:** rediseñar las operaciones de cuentas. El movimiento de pantalla conserva sus formularios, tarjetas, diálogos, servicios y reglas.
 - **Sí:** mostrar en Inicio el top 5 de ingresos y gastos del mes y la tendencia del año actual.
 - **Sí:** mostrar en Reportes todas las categorías del período seleccionado.
 - **Sí:** representar categorías con barras proporcionales a su total y tendencias con SVG propio más una tabla desplegable accesible.

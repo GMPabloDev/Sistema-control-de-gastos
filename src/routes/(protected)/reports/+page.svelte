@@ -107,6 +107,7 @@
 		loading = true;
 		periodError = null;
 		comparisonLoad = null;
+		comparisonRetrying = false;
 		selectedCurrency = null;
 		showTrendData = false;
 
