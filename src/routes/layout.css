@@ -1241,6 +1241,145 @@ textarea {
 	overflow-wrap: anywhere;
 }
 
+.transaction-flow-page {
+	width: min(100%, 72rem);
+	margin: 0 auto;
+	padding: var(--space-8) var(--space-6) var(--space-12);
+	color: var(--color-text);
+}
+
+.transaction-flow-page .page-heading {
+	margin-bottom: var(--space-6);
+}
+
+.transaction-flow-page .accounts-panel {
+	padding: var(--space-6);
+	border-color: var(--color-border);
+	background: var(--color-surface);
+}
+
+.transaction-flow-page .section-heading h2,
+.transaction-flow-page .movement-card-header strong,
+.transaction-flow-page .transfer-route strong {
+	color: var(--color-text);
+}
+
+.transaction-flow-page .section-heading .muted-text,
+.transaction-flow-page .movement-account,
+.transaction-flow-page .movement-date,
+.transaction-flow-page .movement-category,
+.transaction-flow-page .movement-channel,
+.transaction-flow-page .transfer-date,
+.transaction-flow-page .transfer-description,
+.transaction-flow-page .optional-label {
+	color: var(--color-text-muted);
+}
+
+.transaction-flow-page .form-field input,
+.transaction-flow-page .form-field select,
+.transaction-flow-page .form-field textarea {
+	border-color: var(--color-border);
+	color: var(--color-text);
+	background: var(--color-surface-raised);
+}
+
+.transaction-flow-page .form-field input:focus,
+.transaction-flow-page .form-field select:focus,
+.transaction-flow-page .form-field textarea:focus {
+	border-color: var(--color-accent);
+}
+
+.transaction-flow-page .primary-button {
+	color: var(--color-on-accent);
+	background: var(--color-accent);
+}
+
+.transaction-flow-page .primary-button:hover:not(:disabled) {
+	background: var(--color-accent-strong);
+}
+
+.transaction-flow-page .secondary-button {
+	color: var(--color-text);
+	border-color: var(--color-border);
+	background: var(--color-surface-raised);
+}
+
+.transaction-flow-page .secondary-button:hover:not(:disabled) {
+	border-color: var(--color-accent);
+	background: var(--color-surface-raised);
+}
+
+.transaction-flow-page .danger-button {
+	color: var(--color-expense);
+	border-color: rgb(223 140 125 / 55%);
+	background: transparent;
+}
+
+.transaction-flow-page .danger-button:hover:not(:disabled) {
+	background: rgb(223 140 125 / 10%);
+}
+
+.transaction-flow-page .movement-card,
+.transaction-flow-page .transfer-card {
+	border-color: var(--color-border);
+	background: var(--color-surface-raised);
+}
+
+.transaction-flow-page .movement-card-editing,
+.transaction-flow-page .transfer-card-editing {
+	border-color: var(--color-accent);
+}
+
+.transaction-flow-page .movement-kind-income,
+.transaction-flow-page .movement-income {
+	color: var(--color-income);
+}
+
+.transaction-flow-page .movement-kind-expense,
+.transaction-flow-page .movement-expense {
+	color: var(--color-expense);
+}
+
+.transaction-flow-page .movement-kind-income {
+	border-color: rgb(145 185 154 / 55%);
+	background: rgb(145 185 154 / 10%);
+}
+
+.transaction-flow-page .movement-kind-expense {
+	border-color: rgb(223 140 125 / 55%);
+	background: rgb(223 140 125 / 10%);
+}
+
+.transaction-flow-page .movement-details,
+.transaction-flow-page .transfer-details {
+	border-top-color: var(--color-border);
+}
+
+.transaction-flow-page .transfer-kind-badge {
+	color: var(--color-accent-strong);
+	border-color: rgb(227 182 93 / 55%);
+	background: rgb(227 182 93 / 10%);
+}
+
+.transaction-flow-page .transfer-arrow,
+.transaction-flow-page .transfer-amount {
+	color: var(--color-accent-strong);
+}
+
+.transaction-flow-page .inline-error,
+.transaction-flow-page .error-message {
+	color: var(--color-expense);
+}
+
+.transaction-flow-page .empty-state {
+	border-color: var(--color-border);
+	color: var(--color-text-muted);
+}
+
+.transaction-flow-page .state-block {
+	justify-items: stretch;
+}
+
 .reports-page {
 	width: min(100%, 72rem);
 	margin: 0 auto;
@@ -1533,6 +1672,11 @@ textarea {
 		margin-bottom: var(--space-4);
 	}
 
+	.transaction-flow-page .movement-page-heading,
+	.transaction-flow-page .transfer-page-heading {
+		margin-bottom: var(--space-4);
+	}
+
 	.accounts-header .account-row {
 		width: 100%;
 	}
@@ -1611,6 +1755,14 @@ textarea {
 		padding: var(--space-4);
 	}
 
+	.transaction-flow-page {
+		padding: var(--space-6) var(--space-4) var(--space-8);
+	}
+
+	.transaction-flow-page .accounts-panel {
+		padding: var(--space-4);
+	}
+
 	.form-grid {
 		grid-template-columns: 1fr;
 	}
@@ -1686,6 +1838,10 @@ textarea {
 	}
 
 	.catalog-page .account-actions .ui-button {
+		flex: 1 1 100%;
+	}
+
+	.transaction-flow-page .account-actions .ui-button {
 		flex: 1 1 100%;
 	}
 

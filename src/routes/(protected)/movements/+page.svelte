@@ -1,5 +1,8 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import ConfirmDialog from '$lib/components/operations/ConfirmDialog.svelte';
+	import Button from '$lib/components/ui/Button.svelte';
+	import Surface from '$lib/components/ui/Surface.svelte';
 	import { listAccounts } from '$lib/accounts/account-service';
 	import type { Account } from '$lib/accounts/types';
 	import { listCategories } from '$lib/categories/category-service';
@@ -35,7 +38,7 @@
 	let mutatingId = $state<number | null>(null);
 	let mutationErrorId = $state<number | null>(null);
 	let mutationError = $state<string | null>(null);
-	let deleteDialog = $state<HTMLDialogElement | null>(null);
+	let deleteDialogOpen = $state(false);
 	let movementPendingDelete = $state<Movement | null>(null);
 	let form = $state<MovementInput>(createEmptyForm());
 
@@ -132,22 +135,18 @@
 	}
 
 	function openDeleteDialog(movement: Movement) {
-		if (mutatingId !== null || deleteDialog?.open) return;
+		if (mutatingId !== null || deleteDialogOpen) return;
 
 		movementPendingDelete = movement;
-		deleteDialog?.showModal();
+		deleteDialogOpen = true;
 	}
 
 	function closeDeleteDialog() {
-		deleteDialog?.close();
+		deleteDialogOpen = false;
 	}
 
 	function handleDeleteDialogClose() {
 		movementPendingDelete = null;
-	}
-
-	function handleDeleteDialogClick(event: MouseEvent) {
-		if (event.target === event.currentTarget) closeDeleteDialog();
 	}
 
 	async function confirmDelete() {
@@ -339,20 +338,20 @@
 	<title>Movimientos | CashPT</title>
 </svelte:head>
 
-<main class="movements-page">
-	<header class="page-heading">
+<main class="movements-page transaction-flow-page movement-flow-page" aria-labelledby="movements-page-title">
+	<header class="page-heading movement-page-heading">
 		<div>
 			<p class="eyebrow">Registro financiero</p>
-			<h1>Movimientos</h1>
-			<p class="muted-text">Registrá ingresos y gastos para mantener actualizado el saldo de tus cuentas.</p>
+			<h1 id="movements-page-title">Movimientos</h1>
+			<p class="muted-text">Registra ingresos y gastos para mantener actualizado el saldo de tus cuentas.</p>
 		</div>
 	</header>
 
 	<div class="movements-content">
-		<section class="accounts-panel" aria-labelledby="create-movement-title">
+		<Surface as="section" class="accounts-panel movement-create-panel" aria-labelledby="create-movement-title">
 			<div class="section-heading">
 				<h2 id="create-movement-title">Nuevo movimiento</h2>
-				<p class="muted-text">Solo podés usar cuentas activas y fechas de hoy o anteriores.</p>
+				<p class="muted-text">Usa cuentas activas y fechas de hoy o anteriores. El canal seleccionado determina la cuenta.</p>
 			</div>
 
 			<form class="movement-form" onsubmit={handleCreate}>
@@ -379,7 +378,7 @@
 						onchange={handleCreateAccountChange}
 						disabled={form.paymentChannelId !== null || activeAccounts.length === 0 || submitting || mutatingId !== null}
 					>
-						<option value="">Seleccioná una cuenta</option>
+						<option value="">Selecciona una cuenta</option>
 						{#each activeAccounts as account (account.id)}
 							<option value={account.id}>{account.name} · {account.currency}</option>
 						{/each}
@@ -407,7 +406,7 @@
 							onchange={handleCreateCategoryChange}
 							disabled={getActiveCategories(form.type).length === 0 || submitting || mutatingId !== null}
 						>
-							<option value="">Seleccioná una categoría</option>
+							<option value="">Selecciona una categoría</option>
 							{#each getActiveCategories(form.type) as category (category.id)}
 								<option value={category.id}>{category.name}</option>
 							{/each}
@@ -431,24 +430,24 @@
 				</div>
 
 				{#if activeAccounts.length === 0}
-					<p class="inline-error" role="alert">Necesitás una cuenta activa para registrar movimientos.</p>
+					<p class="inline-error" role="alert">Necesitas una cuenta activa para registrar movimientos.</p>
 				{/if}
 				{#if getActiveCategories(form.type).length === 0}
-					<p class="inline-error" role="alert">Necesitás una categoría activa para este tipo de movimiento. <a href="/categories">Gestionar categorías</a>.</p>
+					<p class="inline-error" role="alert">Necesitas una categoría activa para este tipo de movimiento. <a href="/categories">Gestionar categorías</a>.</p>
 				{/if}
 				{#if formError}
 					<p class="error-message" role="alert">{formError}</p>
 				{/if}
 
 				<div class="form-actions">
-					<button class="primary-button" type="submit" disabled={submitting || mutatingId !== null || activeAccounts.length === 0 || form.categoryId === 0}>
+					<Button class="primary-button" type="submit" disabled={submitting || mutatingId !== null || activeAccounts.length === 0 || form.categoryId === 0}>
 						{submitting ? 'Guardando…' : 'Registrar movimiento'}
-					</button>
+					</Button>
 				</div>
 			</form>
-		</section>
+		</Surface>
 
-		<section class="accounts-panel" aria-labelledby="movements-list-title">
+		<Surface as="section" class="accounts-panel movement-history-panel" aria-labelledby="movements-list-title">
 			<div class="section-heading">
 				<h2 id="movements-list-title">Historial</h2>
 				<p class="muted-text">Los movimientos más recientes aparecen primero.</p>
@@ -459,16 +458,16 @@
 			{:else if loadError}
 				<div class="state-block">
 					<p class="error-message" role="alert">{loadError}</p>
-					<button class="secondary-button" type="button" onclick={() => void loadData()}>Reintentar</button>
+					<Button variant="secondary" class="secondary-button" type="button" onclick={() => void loadData()}>Reintentar</Button>
 				</div>
 			{:else if movements.length === 0}
-				<p class="empty-state">Todavía no tenés movimientos registrados.</p>
+				<p class="empty-state">Todavía no tienes movimientos registrados.</p>
 			{:else}
 				<ul class="movement-list">
 					{#each movements as movement (movement.id)}
 						<li class="movement-card" class:movement-card-editing={editingId === movement.id}>
 							{#if editingId === movement.id}
-								<form class="movement-edit-form" onsubmit={(event) => handleUpdate(event, movement.id)}>
+								<form class="movement-edit-form" aria-label={`Editar movimiento ${movement.id}`} onsubmit={(event) => handleUpdate(event, movement.id)}>
 									<div class="form-grid">
 										<div class="form-field">
 											<label for={`edit-movement-payment-channel-${movement.id}`}>Canal de pago <span class="optional-label">(opcional)</span></label>
@@ -516,7 +515,7 @@
 												onchange={handleEditingCategoryChange}
 												disabled={getSelectableCategories(movement, editingForm.type).length === 0 || mutatingId !== null}
 											>
-												<option value="">Seleccioná una categoría</option>
+												<option value="">Selecciona una categoría</option>
 												{#each getSelectableCategories(movement, editingForm.type) as category (category.id)}
 													<option value={category.id}>{category.name}{category.is_archived ? ' · Archivada' : ''}</option>
 												{/each}
@@ -542,17 +541,17 @@
 									</div>
 
 									{#if getSelectableCategories(movement, editingForm.type).length === 0}
-										<p class="inline-error" role="alert">Necesitás una categoría activa para este tipo. <a href="/categories">Gestionar categorías</a>.</p>
+										<p class="inline-error" role="alert">Necesitas una categoría activa para este tipo. <a href="/categories">Gestionar categorías</a>.</p>
 									{/if}
 									{#if editingError}
 										<p class="inline-error" role="alert">{editingError}</p>
 									{/if}
 
-									<div class="account-actions">
-										<button class="primary-button compact-button" type="submit" disabled={mutatingId !== null || editingForm.categoryId === 0}>
+									<div class="account-actions" aria-label={`Acciones para el movimiento ${movement.id}`}>
+										<Button class="primary-button compact-button" type="submit" disabled={mutatingId !== null || editingForm.categoryId === 0}>
 											{mutatingId === movement.id ? 'Guardando…' : 'Guardar cambios'}
-										</button>
-										<button class="secondary-button compact-button" type="button" onclick={cancelEditing} disabled={mutatingId !== null}>Cancelar</button>
+										</Button>
+										<Button variant="secondary" class="secondary-button compact-button" type="button" onclick={cancelEditing} disabled={mutatingId !== null}>Cancelar</Button>
 									</div>
 								</form>
 							{:else}
@@ -578,9 +577,9 @@
 									{/if}
 								</div>
 
-								<div class="account-actions">
-									<button class="secondary-button compact-button" type="button" onclick={() => startEditing(movement)} disabled={mutatingId !== null}>Editar</button>
-									<button class="danger-button compact-button" type="button" onclick={() => openDeleteDialog(movement)} disabled={mutatingId !== null}>Eliminar</button>
+								<div class="account-actions" aria-label={`Acciones para el movimiento ${movement.id}`}>
+									<Button variant="secondary" class="secondary-button compact-button" type="button" onclick={() => startEditing(movement)} disabled={mutatingId !== null}>Editar</Button>
+									<Button variant="secondary" class="danger-button compact-button" type="button" onclick={() => openDeleteDialog(movement)} disabled={mutatingId !== null}>Eliminar</Button>
 								</div>
 
 								{#if mutationErrorId === movement.id && mutationError}
@@ -591,32 +590,16 @@
 					{/each}
 				</ul>
 			{/if}
-		</section>
+		</Surface>
 	</div>
 </main>
 
-<dialog
-	bind:this={deleteDialog}
-	class="delete-dialog"
-	aria-labelledby="delete-movement-dialog-title"
-	aria-describedby="delete-movement-dialog-description"
-	onclick={handleDeleteDialogClick}
+<ConfirmDialog
+	bind:open={deleteDialogOpen}
+	title="¿Eliminar este movimiento?"
+	description={`El movimiento de ${movementPendingDelete ? formatMovementAmount(movementPendingDelete) : ''} se eliminará permanentemente.`}
+	confirmLabel="Eliminar movimiento"
+	confirming={mutatingId === movementPendingDelete?.id}
+	onconfirm={() => void confirmDelete()}
 	onclose={handleDeleteDialogClose}
->
-	<form method="dialog" class="delete-dialog-content">
-		<div>
-			<p class="eyebrow">Confirmar eliminación</p>
-			<h2 id="delete-movement-dialog-title">¿Eliminar este movimiento?</h2>
-			<p id="delete-movement-dialog-description" class="muted-text">
-				El movimiento de <strong>{movementPendingDelete ? formatMovementAmount(movementPendingDelete) : ''}</strong> se eliminará permanentemente.
-			</p>
-		</div>
-
-		<div class="delete-dialog-actions">
-			<button class="secondary-button" value="cancel">Cancelar</button>
-			<button class="danger-button" type="button" onclick={() => void confirmDelete()} disabled={mutatingId !== null}>
-				{mutatingId === movementPendingDelete?.id ? 'Eliminando…' : 'Eliminar movimiento'}
-			</button>
-		</div>
-	</form>
-</dialog>
+/>

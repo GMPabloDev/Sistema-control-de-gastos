@@ -1,5 +1,8 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import ConfirmDialog from '$lib/components/operations/ConfirmDialog.svelte';
+	import Button from '$lib/components/ui/Button.svelte';
+	import Surface from '$lib/components/ui/Surface.svelte';
 	import { listAccounts } from '$lib/accounts/account-service';
 	import type { Account } from '$lib/accounts/types';
 	import {
@@ -24,7 +27,7 @@
 	let mutatingId = $state<number | null>(null);
 	let mutationErrorId = $state<number | null>(null);
 	let mutationError = $state<string | null>(null);
-	let deleteDialog = $state<HTMLDialogElement | null>(null);
+	let deleteDialogOpen = $state(false);
 	let transferPendingDelete = $state<Transfer | null>(null);
 	let form = $state<TransferInput>(createEmptyForm());
 
@@ -114,22 +117,18 @@
 	}
 
 	function openDeleteDialog(transfer: Transfer) {
-		if (mutatingId !== null || deleteDialog?.open) return;
+		if (mutatingId !== null || deleteDialogOpen) return;
 
 		transferPendingDelete = transfer;
-		deleteDialog?.showModal();
+		deleteDialogOpen = true;
 	}
 
 	function closeDeleteDialog() {
-		deleteDialog?.close();
+		deleteDialogOpen = false;
 	}
 
 	function handleDeleteDialogClose() {
 		transferPendingDelete = null;
-	}
-
-	function handleDeleteDialogClick(event: MouseEvent) {
-		if (event.target === event.currentTarget) closeDeleteDialog();
 	}
 
 	async function confirmDelete() {
@@ -279,20 +278,20 @@
 	<title>Transferencias | CashPT</title>
 </svelte:head>
 
-<main class="transfers-page">
-	<header class="page-heading">
+<main class="transfers-page transaction-flow-page transfer-flow-page" aria-labelledby="transfers-page-title">
+	<header class="page-heading transfer-page-heading">
 		<div>
 			<p class="eyebrow">Movimiento entre cuentas</p>
-			<h1>Transferencias</h1>
-			<p class="muted-text">Mové fondos entre cuentas de la misma moneda sin crear ingresos ni gastos.</p>
+			<h1 id="transfers-page-title">Transferencias</h1>
+			<p class="muted-text">Mueve fondos entre cuentas de la misma moneda sin crear ingresos ni gastos.</p>
 		</div>
 	</header>
 
 	<div class="transfers-content">
-		<section class="accounts-panel" aria-labelledby="create-transfer-title">
+		<Surface as="section" class="accounts-panel transfer-create-panel" aria-labelledby="create-transfer-title">
 			<div class="section-heading">
 				<h2 id="create-transfer-title">Nueva transferencia</h2>
-				<p class="muted-text">Solo podés usar cuentas activas de la misma moneda.</p>
+				<p class="muted-text">Usa cuentas activas de la misma moneda, con origen y destino distintos.</p>
 			</div>
 
 			<form class="transfer-form" onsubmit={handleCreate}>
@@ -304,7 +303,7 @@
 						onchange={handleCreateSourceChange}
 						disabled={activeAccounts.length === 0 || submitting || mutatingId !== null}
 					>
-						<option value="">Seleccioná una cuenta</option>
+						<option value="">Selecciona una cuenta</option>
 						{#each activeAccounts as account (account.id)}
 							<option value={account.id}>{account.name} · {account.currency}</option>
 						{/each}
@@ -319,7 +318,7 @@
 						onchange={handleCreateDestinationChange}
 						disabled={!hasCreateDestination() || submitting || mutatingId !== null}
 					>
-						<option value="">Seleccioná una cuenta</option>
+						<option value="">Selecciona una cuenta</option>
 						{#each getSelectableDestinationAccounts(form.sourceAccountId) as account (account.id)}
 							<option value={account.id}>{account.name} · {account.currency}</option>
 						{/each}
@@ -342,7 +341,7 @@
 				</div>
 
 				{#if activeAccounts.length < 2}
-					<p class="inline-error" role="alert">Necesitás al menos dos cuentas activas para transferir fondos.</p>
+					<p class="inline-error" role="alert">Necesitas al menos dos cuentas activas para transferir fondos.</p>
 				{:else if form.sourceAccountId && !hasCreateDestination()}
 					<p class="inline-error" role="alert">No hay otra cuenta activa con la misma moneda para usar como destino.</p>
 				{/if}
@@ -351,18 +350,18 @@
 				{/if}
 
 				<div class="form-actions">
-					<button
+					<Button
 						class="primary-button"
 						type="submit"
 						disabled={submitting || mutatingId !== null || !form.sourceAccountId || !form.destinationAccountId || !hasCreateDestination()}
 					>
 						{submitting ? 'Guardando…' : 'Registrar transferencia'}
-					</button>
+					</Button>
 				</div>
 			</form>
-		</section>
+		</Surface>
 
-		<section class="accounts-panel" aria-labelledby="transfers-list-title">
+		<Surface as="section" class="accounts-panel transfer-history-panel" aria-labelledby="transfers-list-title">
 			<div class="section-heading">
 				<h2 id="transfers-list-title">Historial</h2>
 				<p class="muted-text">Las transferencias más recientes aparecen primero.</p>
@@ -373,16 +372,16 @@
 			{:else if loadError}
 				<div class="state-block">
 					<p class="error-message" role="alert">{loadError}</p>
-					<button class="secondary-button" type="button" onclick={() => void loadData()}>Reintentar</button>
+					<Button variant="secondary" class="secondary-button" type="button" onclick={() => void loadData()}>Reintentar</Button>
 				</div>
 			{:else if transfers.length === 0}
-				<p class="empty-state">Todavía no tenés transferencias registradas.</p>
+				<p class="empty-state">Todavía no tienes transferencias registradas.</p>
 			{:else}
 				<ul class="transfer-list">
 					{#each transfers as transfer (transfer.id)}
 						<li class="transfer-card" class:transfer-card-editing={editingId === transfer.id}>
 							{#if editingId === transfer.id}
-								<form class="transfer-edit-form" onsubmit={(event) => handleUpdate(event, transfer.id)}>
+								<form class="transfer-edit-form" aria-label={`Editar transferencia ${transfer.id}`} onsubmit={(event) => handleUpdate(event, transfer.id)}>
 									<div class="form-field">
 										<label for={`edit-transfer-source-${transfer.id}`}>Cuenta de origen</label>
 										<select
@@ -429,17 +428,17 @@
 									</div>
 
 									{#if !hasEditingDestination(transfer)}
-										<p class="inline-error" role="alert">Seleccioná una cuenta de destino válida y compatible.</p>
+										<p class="inline-error" role="alert">Selecciona una cuenta de destino válida y compatible.</p>
 									{/if}
 									{#if editingError}
 										<p class="inline-error" role="alert">{editingError}</p>
 									{/if}
 
-									<div class="account-actions">
-										<button class="primary-button compact-button" type="submit" disabled={mutatingId !== null || !editingForm.sourceAccountId || !editingForm.destinationAccountId || !hasEditingDestination(transfer)}>
+									<div class="account-actions" aria-label={`Acciones para la transferencia ${transfer.id}`}>
+										<Button class="primary-button compact-button" type="submit" disabled={mutatingId !== null || !editingForm.sourceAccountId || !editingForm.destinationAccountId || !hasEditingDestination(transfer)}>
 											{mutatingId === transfer.id ? 'Guardando…' : 'Guardar cambios'}
-										</button>
-										<button class="secondary-button compact-button" type="button" onclick={cancelEditing} disabled={mutatingId !== null}>Cancelar</button>
+										</Button>
+										<Button variant="secondary" class="secondary-button compact-button" type="button" onclick={cancelEditing} disabled={mutatingId !== null}>Cancelar</Button>
 									</div>
 								</form>
 							{:else}
@@ -462,9 +461,9 @@
 									{/if}
 								</div>
 
-								<div class="account-actions">
-									<button class="secondary-button compact-button" type="button" onclick={() => startEditing(transfer)} disabled={mutatingId !== null}>Editar</button>
-									<button class="danger-button compact-button" type="button" onclick={() => openDeleteDialog(transfer)} disabled={mutatingId !== null}>Eliminar</button>
+								<div class="account-actions" aria-label={`Acciones para la transferencia ${transfer.id}`}>
+									<Button variant="secondary" class="secondary-button compact-button" type="button" onclick={() => startEditing(transfer)} disabled={mutatingId !== null}>Editar</Button>
+									<Button variant="secondary" class="danger-button compact-button" type="button" onclick={() => openDeleteDialog(transfer)} disabled={mutatingId !== null}>Eliminar</Button>
 								</div>
 
 								{#if mutationErrorId === transfer.id && mutationError}
@@ -475,32 +474,16 @@
 					{/each}
 				</ul>
 			{/if}
-		</section>
+		</Surface>
 	</div>
 </main>
 
-<dialog
-	bind:this={deleteDialog}
-	class="delete-dialog"
-	aria-labelledby="delete-transfer-dialog-title"
-	aria-describedby="delete-transfer-dialog-description"
-	onclick={handleDeleteDialogClick}
+<ConfirmDialog
+	bind:open={deleteDialogOpen}
+	title="¿Eliminar esta transferencia?"
+	description={`La transferencia de ${transferPendingDelete ? formatTransferAmount(transferPendingDelete) : ''} se eliminará permanentemente.`}
+	confirmLabel="Eliminar transferencia"
+	confirming={mutatingId === transferPendingDelete?.id}
+	onconfirm={() => void confirmDelete()}
 	onclose={handleDeleteDialogClose}
->
-	<form method="dialog" class="delete-dialog-content">
-		<div>
-			<p class="eyebrow">Confirmar eliminación</p>
-			<h2 id="delete-transfer-dialog-title">¿Eliminar esta transferencia?</h2>
-			<p id="delete-transfer-dialog-description" class="muted-text">
-				La transferencia de <strong>{transferPendingDelete ? formatTransferAmount(transferPendingDelete) : ''}</strong> se eliminará permanentemente.
-			</p>
-		</div>
-
-		<div class="delete-dialog-actions">
-			<button class="secondary-button" value="cancel">Cancelar</button>
-			<button class="danger-button" type="button" onclick={() => void confirmDelete()} disabled={mutatingId !== null}>
-				{mutatingId === transferPendingDelete?.id ? 'Eliminando…' : 'Eliminar transferencia'}
-			</button>
-		</div>
-	</form>
-</dialog>
+/>
