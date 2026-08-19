@@ -1,5 +1,8 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import ConfirmDialog from '$lib/components/operations/ConfirmDialog.svelte';
+	import Button from '$lib/components/ui/Button.svelte';
+	import Surface from '$lib/components/ui/Surface.svelte';
 	import {
 		createAccount,
 		deleteAccount,
@@ -26,7 +29,7 @@
 	let mutatingId = $state<number | null>(null);
 	let mutationErrorId = $state<number | null>(null);
 	let mutationError = $state<string | null>(null);
-	let deleteDialog = $state<HTMLDialogElement | null>(null);
+	let deleteDialogOpen = $state(false);
 	let accountPendingDelete = $state<Account | null>(null);
 	let form = $state<AccountInput>(createEmptyForm());
 
@@ -120,22 +123,18 @@
 	}
 
 	function openDeleteDialog(account: Account) {
-		if (mutatingId !== null || deleteDialog?.open) return;
+		if (mutatingId !== null || deleteDialogOpen) return;
 
 		accountPendingDelete = account;
-		deleteDialog?.showModal();
+		deleteDialogOpen = true;
 	}
 
 	function closeDeleteDialog() {
-		deleteDialog?.close();
+		deleteDialogOpen = false;
 	}
 
 	function handleDeleteDialogClose() {
 		accountPendingDelete = null;
-	}
-
-	function handleDeleteDialogClick(event: MouseEvent) {
-		if (event.target === event.currentTarget) closeDeleteDialog();
 	}
 
 	async function confirmDelete() {
@@ -274,12 +273,12 @@
 				{/if}
 
 				<div class="account-actions">
-					<button class="primary-button compact-button" type="submit" disabled={mutatingId !== null}>
+					<Button class="primary-button compact-button" type="submit" disabled={mutatingId !== null}>
 						{mutatingId === account.id ? 'Guardando…' : 'Guardar cambios'}
-					</button>
-					<button class="secondary-button compact-button" type="button" onclick={cancelEditing} disabled={mutatingId !== null}>
+					</Button>
+					<Button variant="secondary" class="secondary-button compact-button" type="button" onclick={cancelEditing} disabled={mutatingId !== null}>
 						Cancelar
-					</button>
+					</Button>
 				</div>
 			</form>
 		{:else}
@@ -306,16 +305,16 @@
 			</div>
 
 			<div class="account-actions">
-				<button class="secondary-button compact-button" type="button" onclick={() => startEditing(account)} disabled={mutatingId !== null}>
+				<Button variant="secondary" class="secondary-button compact-button" type="button" onclick={() => startEditing(account)} disabled={mutatingId !== null}>
 					Editar
-				</button>
-				<button class="secondary-button compact-button" type="button" onclick={() => void handleArchive(account)} disabled={mutatingId !== null}>
+				</Button>
+				<Button variant="secondary" class="secondary-button compact-button" type="button" onclick={() => void handleArchive(account)} disabled={mutatingId !== null}>
 					{account.is_archived ? 'Reactivar' : 'Archivar'}
-				</button>
+				</Button>
 				{#if !hasFinancialHistory(account) && !hasPaymentChannels(account)}
-					<button class="danger-button compact-button" type="button" onclick={() => openDeleteDialog(account)} disabled={mutatingId !== null}>
+					<Button variant="secondary" class="danger-button compact-button" type="button" onclick={() => openDeleteDialog(account)} disabled={mutatingId !== null}>
 						Eliminar
-					</button>
+					</Button>
 				{/if}
 			</div>
 
@@ -326,31 +325,15 @@
 	</li>
 {/snippet}
 
-<dialog
-	bind:this={deleteDialog}
-	class="delete-dialog"
-	aria-labelledby="delete-dialog-title"
-	aria-describedby="delete-dialog-description"
-	onclick={handleDeleteDialogClick}
+<ConfirmDialog
+	bind:open={deleteDialogOpen}
+	title="¿Eliminar esta cuenta?"
+	description={`La cuenta ${accountPendingDelete?.name ?? ''} se eliminará permanentemente.`}
+	confirmLabel="Eliminar cuenta"
+	confirming={mutatingId === accountPendingDelete?.id}
+	onconfirm={() => void confirmDelete()}
 	onclose={handleDeleteDialogClose}
->
-	<form method="dialog" class="delete-dialog-content">
-		<div>
-			<p class="eyebrow">Confirmar eliminación</p>
-			<h2 id="delete-dialog-title">¿Eliminar esta cuenta?</h2>
-			<p id="delete-dialog-description" class="muted-text">
-				La cuenta <strong>{accountPendingDelete?.name}</strong> se eliminará permanentemente.
-			</p>
-		</div>
-
-		<div class="delete-dialog-actions">
-			<button class="secondary-button" value="cancel">Cancelar</button>
-			<button class="danger-button" type="button" onclick={() => void confirmDelete()} disabled={mutatingId !== null}>
-				{mutatingId === accountPendingDelete?.id ? 'Eliminando…' : 'Eliminar cuenta'}
-			</button>
-		</div>
-	</form>
-</dialog>
+/>
 
 <svelte:head>
 	<title>Cuentas | CashPT</title>
@@ -367,7 +350,7 @@
 	</header>
 
 	<div class="accounts-content">
-		<section class="accounts-panel" aria-labelledby="create-account-title">
+		<Surface as="section" class="accounts-panel" aria-labelledby="create-account-title">
 			<div class="section-heading">
 				<h2 id="create-account-title">Nueva cuenta</h2>
 				<p class="muted-text">El saldo inicial debe ser mayor o igual a cero.</p>
@@ -415,14 +398,14 @@
 				{/if}
 
 				<div class="form-actions">
-					<button class="primary-button" type="submit" disabled={submitting}>
+					<Button class="primary-button" type="submit" disabled={submitting}>
 						{submitting ? 'Creando cuenta…' : 'Crear cuenta'}
-					</button>
+					</Button>
 				</div>
 			</form>
-		</section>
+		</Surface>
 
-		<section class="accounts-panel" aria-labelledby="accounts-title">
+		<Surface as="section" class="accounts-panel" aria-labelledby="accounts-title">
 			<div class="section-heading">
 				<h2 id="accounts-title">Cuentas</h2>
 				<p class="muted-text">El saldo vigente incluye los movimientos confirmados y respeta la moneda de cada cuenta.</p>
@@ -433,7 +416,7 @@
 			{:else if loadError}
 				<div class="state-block">
 					<p class="error-message" role="alert">{loadError}</p>
-					<button class="secondary-button" type="button" onclick={() => void loadAccounts()}>Reintentar</button>
+					<Button variant="secondary" class="secondary-button" type="button" onclick={() => void loadAccounts()}>Reintentar</Button>
 				</div>
 			{:else}
 				<div class="account-groups">
@@ -472,6 +455,6 @@
 					</section>
 				</div>
 			{/if}
-		</section>
+		</Surface>
 	</div>
 </main>
