@@ -198,15 +198,28 @@
 
 				<div class="form-field">
 					<label for={`edit-category-type-${category.id}`}>Tipo</label>
-					<select id={`edit-category-type-${category.id}`} bind:value={editingForm.type} disabled={category.movement_count > 0 || mutatingId !== null}>
+					<select
+						id={`edit-category-type-${category.id}`}
+						bind:value={editingForm.type}
+						disabled={category.movement_count > 0 || category.budget_count > 0 || mutatingId !== null}
+					>
 						{#each categoryTypes as type}
 							<option value={type}>{categoryTypeLabel(type)}</option>
 						{/each}
 					</select>
 				</div>
 
-				{#if category.movement_count > 0}
-					<p class="account-protection-note">Tienes {category.movement_count} movimiento{category.movement_count === 1 ? '' : 's'}. El tipo y la eliminación están protegidos.</p>
+				{#if category.movement_count > 0 || category.budget_count > 0}
+					<p class="account-protection-note">
+						{#if category.movement_count > 0}
+							Tienes {category.movement_count} movimiento{category.movement_count === 1 ? '' : 's'}.
+						{/if}
+						{#if category.budget_count > 0}
+							{category.movement_count > 0 ? ' ' : ''}
+							Tienes {category.budget_count} presupuesto{category.budget_count === 1 ? '' : 's'}.
+						{/if}
+						El tipo y la eliminación están protegidos.
+					</p>
 				{/if}
 
 				{#if editingError}
@@ -234,6 +247,9 @@
 						{#if category.movement_count > 0}
 							<span class="account-status-badge">{category.movement_count} movimiento{category.movement_count === 1 ? '' : 's'}</span>
 						{/if}
+						{#if category.budget_count > 0}
+							<span class="account-status-badge">{category.budget_count} presupuesto{category.budget_count === 1 ? '' : 's'}</span>
+						{/if}
 					</div>
 				</div>
 			</div>
@@ -245,7 +261,7 @@
 				<Button variant="secondary" class="secondary-button compact-button" type="button" onclick={() => void handleArchive(category)} disabled={mutatingId !== null}>
 					{category.is_archived ? 'Reactivar' : 'Archivar'}
 				</Button>
-				{#if category.movement_count === 0}
+				{#if category.movement_count === 0 && category.budget_count === 0}
 					<Button variant="secondary" class="danger-button compact-button" type="button" onclick={() => openDeleteDialog(category)} disabled={mutatingId !== null}>
 						Eliminar
 					</Button>

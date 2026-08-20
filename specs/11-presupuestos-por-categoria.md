@@ -1,6 +1,6 @@
 # SPEC 11 — Presupuestos por categoría
 
-> **Status:** Aprobado
+> **Status:** Implementado
 > **Depends on:** SPEC 09
 > **Date:** 2026-08-19
 > **Objective:** Permitir planificar límites mensuales por categoría de gasto y moneda, gestionar su historial y comparar el gasto confirmado con el presupuesto en `/budgets`, Inicio y Reportes.
