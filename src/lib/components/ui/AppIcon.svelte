@@ -4,6 +4,7 @@
 		| 'movement'
 		| 'transfer'
 		| 'report'
+		| 'budget'
 		| 'category'
 		| 'payment-channel';
 
@@ -44,6 +45,10 @@
 	{:else if name === 'report'}
 		<path d="M4 19.5h16" />
 		<path d="M6.5 17V10M12 17V6M17.5 17v-4" />
+	{:else if name === 'budget'}
+		<path d="M4 8.5h16v10H4z" />
+		<path d="M7 8.5V6.75A1.75 1.75 0 0 1 8.75 5h6.5A1.75 1.75 0 0 1 17 6.75V8.5" />
+		<path d="M4 12h16M10 12v2h4v-2" />
 	{:else if name === 'category'}
 		<circle cx="8" cy="8" r="2.5" />
 		<circle cx="16" cy="8" r="2.5" />

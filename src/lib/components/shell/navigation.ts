@@ -5,6 +5,7 @@ export type NavigationHref =
 	| '/movements'
 	| '/transfers'
 	| '/reports'
+	| '/budgets'
 	| '/categories'
 	| '/payment-channels';
 
@@ -15,6 +16,7 @@ export type NavigationItem = {
 		| 'Movimientos'
 		| 'Transferencias'
 		| 'Reportes'
+		| 'Presupuestos'
 		| 'Categorías'
 		| 'Canales de pago';
 	icon: AppIconName;
@@ -26,6 +28,7 @@ export const navigationItems = [
 	{ href: '/movements', label: 'Movimientos', icon: 'movement', mobilePlacement: 'bar' },
 	{ href: '/transfers', label: 'Transferencias', icon: 'transfer', mobilePlacement: 'bar' },
 	{ href: '/reports', label: 'Reportes', icon: 'report', mobilePlacement: 'bar' },
+	{ href: '/budgets', label: 'Presupuestos', icon: 'budget', mobilePlacement: 'more' },
 	{ href: '/categories', label: 'Categorías', icon: 'category', mobilePlacement: 'more' },
 	{
 		href: '/payment-channels',
