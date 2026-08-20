@@ -6,6 +6,7 @@
 	import MetricComparisonCard from '$lib/components/reports/MetricComparisonCard.svelte';
 	import TrendChart from '$lib/components/reports/TrendChart.svelte';
 	import TrendDataTable from '$lib/components/reports/TrendDataTable.svelte';
+	import UpcomingSubscriptionsList from '$lib/components/subscriptions/UpcomingSubscriptionsList.svelte';
 	import { currencies, type Currency } from '$lib/accounts/types';
 	import {
 		getDashboardReports,
@@ -13,6 +14,8 @@
 		type DashboardReportLoad
 	} from '$lib/reports/report-service';
 	import { getBudgetProgress } from '$lib/budgets/budget-service';
+	import { getUpcomingSubscriptions } from '$lib/subscriptions/subscription-service';
+	import type { UpcomingSubscription } from '$lib/subscriptions/types';
 	import {
 		buildCategoryBarItems,
 		buildFinancialReportComparison,
@@ -32,6 +35,10 @@
 	let dashboardCurrency = $state<Currency | null>(null);
 	let dashboardShowTrendData = $state(false);
 	let dashboardRequestVersion = 0;
+	let upcomingSubscriptions = $state<UpcomingSubscription[]>([]);
+	let upcomingSubscriptionsLoading = $state(true);
+	let upcomingSubscriptionsError = $state<string | null>(null);
+	let upcomingSubscriptionsRequestVersion = 0;
 	const summaryMetrics: { key: ReportMetric; label: string }[] = [
 		{ key: 'income', label: 'Ingresos' },
 		{ key: 'expense', label: 'Gastos' },
@@ -102,6 +109,7 @@
 
 	onMount(() => {
 		void loadDashboard();
+		void loadUpcomingSubscriptions();
 	});
 
 	async function loadDashboard() {
@@ -120,6 +128,19 @@
 		dashboardLoad = result;
 		dashboardCurrency = chooseDashboardCurrency(result);
 		dashboardLoading = false;
+	}
+
+	async function loadUpcomingSubscriptions() {
+		const currentRequest = ++upcomingSubscriptionsRequestVersion;
+		upcomingSubscriptionsLoading = true;
+		upcomingSubscriptionsError = null;
+
+		const result = await getUpcomingSubscriptions(30);
+		if (currentRequest !== upcomingSubscriptionsRequestVersion) return;
+
+		upcomingSubscriptions = result.data ?? [];
+		upcomingSubscriptionsError = result.error;
+		upcomingSubscriptionsLoading = false;
 	}
 
 	async function retryDashboardComparison() {
@@ -311,4 +332,11 @@
 			{/if}
 		{/if}
 	</section>
+
+	<UpcomingSubscriptionsList
+		items={upcomingSubscriptions}
+		loading={upcomingSubscriptionsLoading}
+		error={upcomingSubscriptionsError}
+		onRetry={() => void loadUpcomingSubscriptions()}
+	/>
 </main>
