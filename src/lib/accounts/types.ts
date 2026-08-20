@@ -15,6 +15,8 @@ export type Account = {
 	movement_count: number;
 	transfer_count: number;
 	payment_channel_count: number;
+	subscription_count: number;
+	active_subscription_count: number;
 	is_archived: boolean;
 	created_at: string;
 };

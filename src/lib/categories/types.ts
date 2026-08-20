@@ -10,6 +10,8 @@ export type Category = {
 	created_at: string;
 	movement_count: number;
 	budget_count: number;
+	subscription_count: number;
+	active_subscription_count: number;
 };
 
 export type CategoryInput = {

@@ -2,7 +2,7 @@ import { supabase } from '$lib/supabase/client';
 import { movementTypes, type Movement, type MovementInput, type MovementServiceResult } from './types';
 
 const movementSelect =
-	'id, user_id, account_id, type, category_id, payment_channel_id, amount, occurred_on, description, created_at';
+	'id, user_id, account_id, type, category_id, payment_channel_id, subscription_period_id, amount, occurred_on, description, created_at';
 
 export async function listMovements(): Promise<MovementServiceResult<Movement[]>> {
 	const { data, error } = await supabase
@@ -104,11 +104,15 @@ export async function deleteMovement(movementId: number): Promise<MovementServic
 	return { data: null, error: null };
 }
 
-type MovementRow = Omit<Movement, 'id' | 'account_id' | 'category_id' | 'payment_channel_id' | 'amount'> & {
+type MovementRow = Omit<
+	Movement,
+	'id' | 'account_id' | 'category_id' | 'payment_channel_id' | 'subscription_period_id' | 'amount'
+> & {
 	id: number | string;
 	account_id: number | string;
 	category_id: number | string;
 	payment_channel_id: number | string | null;
+	subscription_period_id: number | string | null;
 	amount: string | number;
 };
 
@@ -129,6 +133,8 @@ function normalizeMovement(row: MovementRow): Movement {
 		account_id: Number(row.account_id),
 		category_id: Number(row.category_id),
 		payment_channel_id: row.payment_channel_id === null ? null : Number(row.payment_channel_id),
+		subscription_period_id:
+			row.subscription_period_id === null ? null : Number(row.subscription_period_id),
 		amount: String(row.amount)
 	};
 }

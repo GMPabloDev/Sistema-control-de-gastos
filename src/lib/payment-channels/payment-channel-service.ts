@@ -7,7 +7,7 @@ import {
 } from './types';
 
 const paymentChannelSelect =
-	'id, user_id, account_id, name, type, is_archived, created_at, movement_count';
+	'id, user_id, account_id, name, type, is_archived, created_at, movement_count, subscription_count, active_subscription_count';
 const paymentChannelWriteSelect = 'id';
 
 export async function listPaymentChannels(): Promise<PaymentChannelServiceResult<PaymentChannel[]>> {
@@ -129,10 +129,15 @@ export async function deletePaymentChannel(
 	return { data: null, error: null };
 }
 
-type PaymentChannelRow = Omit<PaymentChannel, 'id' | 'account_id' | 'movement_count'> & {
+type PaymentChannelRow = Omit<
+	PaymentChannel,
+	'id' | 'account_id' | 'movement_count' | 'subscription_count' | 'active_subscription_count'
+> & {
 	id: number | string;
 	account_id: number | string;
 	movement_count: number | string;
+	subscription_count: number | string;
+	active_subscription_count: number | string;
 };
 
 function normalizePaymentChannel(row: PaymentChannelRow): PaymentChannel {
@@ -140,7 +145,9 @@ function normalizePaymentChannel(row: PaymentChannelRow): PaymentChannel {
 		...row,
 		id: Number(row.id),
 		account_id: Number(row.account_id),
-		movement_count: Number(row.movement_count)
+		movement_count: Number(row.movement_count),
+		subscription_count: Number(row.subscription_count),
+		active_subscription_count: Number(row.active_subscription_count)
 	};
 }
 
@@ -203,6 +210,14 @@ function translatePaymentChannelError(
 		return action === 'eliminar'
 			? 'No se puede eliminar un canal que tiene movimientos.'
 			: 'No se puede cambiar la cuenta de un canal que tiene movimientos.';
+	}
+	if (message.includes('PAYMENT_CHANNEL_HAS_ACTIVE_SUBSCRIPTIONS')) {
+		return 'No se puede archivar un canal de pago que tiene suscripciones activas.';
+	}
+	if (message.includes('PAYMENT_CHANNEL_HAS_SUBSCRIPTIONS')) {
+		return action === 'eliminar'
+			? 'No se puede eliminar un canal de pago que tiene suscripciones vinculadas.'
+			: 'No se puede cambiar la cuenta de un canal que tiene suscripciones vinculadas.';
 	}
 
 	return `No se pudo ${action} el canal de pago. Intentá nuevamente.`;

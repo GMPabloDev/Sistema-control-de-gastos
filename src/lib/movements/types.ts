@@ -8,6 +8,7 @@ export type Movement = {
 	type: MovementType;
 	category_id: number;
 	payment_channel_id: number | null;
+	subscription_period_id: number | null;
 	amount: string;
 	occurred_on: string;
 	description: string | null;

@@ -10,6 +10,8 @@ export type PaymentChannel = {
 	is_archived: boolean;
 	created_at: string;
 	movement_count: number;
+	subscription_count: number;
+	active_subscription_count: number;
 };
 
 export type PaymentChannelInput = {
