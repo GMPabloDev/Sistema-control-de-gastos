@@ -2,6 +2,7 @@
 	import { onMount } from 'svelte';
 	import CurrencySelector from '$lib/components/reports/CurrencySelector.svelte';
 	import CategoryBarList from '$lib/components/reports/CategoryBarList.svelte';
+	import BudgetProgressList from '$lib/components/budgets/BudgetProgressList.svelte';
 	import MetricComparisonCard from '$lib/components/reports/MetricComparisonCard.svelte';
 	import TrendChart from '$lib/components/reports/TrendChart.svelte';
 	import TrendDataTable from '$lib/components/reports/TrendDataTable.svelte';
@@ -11,6 +12,7 @@
 		getFinancialReport,
 		type DashboardReportLoad
 	} from '$lib/reports/report-service';
+	import { getBudgetProgress } from '$lib/budgets/budget-service';
 	import {
 		buildCategoryBarItems,
 		buildFinancialReportComparison,
@@ -26,6 +28,7 @@
 	let dashboardLoading = $state(true);
 	let dashboardRetryingComparison = $state(false);
 	let dashboardRetryingTrend = $state(false);
+	let dashboardRetryingBudget = $state(false);
 	let dashboardCurrency = $state<Currency | null>(null);
 	let dashboardShowTrendData = $state(false);
 	let dashboardRequestVersion = 0;
@@ -39,6 +42,11 @@
 	let dashboardCurrentError = $derived(dashboardLoad?.current.error ?? null);
 	let dashboardComparisonError = $derived(dashboardLoad?.previous.error ?? null);
 	let dashboardTrendError = $derived(dashboardLoad?.trend.error ?? null);
+	let dashboardBudgetError = $derived(dashboardLoad?.budget.error ?? null);
+	let dashboardBudgetItems = $derived(
+		dashboardLoad?.budget.data?.filter((item) => item.currency === dashboardCurrency) ?? []
+	);
+	let dashboardHasBudget = $derived((dashboardLoad?.budget.data?.length ?? 0) > 0);
 	let dashboardComparison = $derived.by<FinancialReportComparison | null>(() => {
 		const current = dashboardLoad?.current.data;
 		if (!current || !dashboardLoad) return null;
@@ -55,7 +63,8 @@
 		currencies.filter((currency) => {
 			const inComparison = dashboardComparison?.currencies.some((item) => item.currency === currency);
 			const inTrend = dashboardLoad?.trend.data?.monthly.some((point) => point.currency === currency);
-			return inComparison || inTrend;
+			const inBudget = dashboardLoad?.budget.data?.some((item) => item.currency === currency);
+			return inComparison || inTrend || inBudget;
 		})
 	);
 	let dashboardSelectedComparison = $derived<CurrencyComparison | null>(
@@ -101,6 +110,7 @@
 		dashboardLoad = null;
 		dashboardRetryingComparison = false;
 		dashboardRetryingTrend = false;
+		dashboardRetryingBudget = false;
 		dashboardCurrency = null;
 		dashboardShowTrendData = false;
 
@@ -136,6 +146,18 @@
 		dashboardRetryingTrend = false;
 	}
 
+	async function retryDashboardBudget() {
+		if (!dashboardLoad || dashboardRetryingBudget) return;
+
+		const currentRequest = dashboardRequestVersion;
+		dashboardRetryingBudget = true;
+		const result = await getBudgetProgress(dashboardLoad.currentPeriod, false);
+		if (currentRequest === dashboardRequestVersion && dashboardLoad) {
+			dashboardLoad = { ...dashboardLoad, budget: result };
+		}
+		dashboardRetryingBudget = false;
+	}
+
 	function chooseDashboardCurrency(result: DashboardReportLoad): Currency | null {
 		const comparison = result.current.data
 			? result.previous.data
@@ -150,7 +172,8 @@
 			: [];
 		const options = currencies.filter(
 			(currency) => comparison.some((item) => item.currency === currency) ||
-				result.trend.data?.monthly.some((point) => point.currency === currency)
+				result.trend.data?.monthly.some((point) => point.currency === currency) ||
+				result.budget.data?.some((item) => item.currency === currency)
 		);
 
 		return options.includes('PEN') ? 'PEN' : options[0] ?? null;
@@ -184,16 +207,18 @@
 				<button class="secondary-button" type="button" onclick={() => void loadDashboard()}>Reintentar dashboard</button>
 			</div>
 		{:else}
-			{#if dashboardCurrencies.length === 0}
+			{#if dashboardCurrencies.length === 0 && !dashboardHasBudget && !dashboardBudgetError}
 				<p class="empty-state">No hay movimientos para mostrar en el dashboard.</p>
 			{:else}
-				<div class="dashboard-toolbar">
-					<CurrencySelector
-						id="dashboard-currency"
-						options={dashboardCurrencies}
-						bind:value={dashboardCurrency}
-					/>
-				</div>
+				{#if dashboardCurrencies.length > 0}
+					<div class="dashboard-toolbar">
+						<CurrencySelector
+							id="dashboard-currency"
+							options={dashboardCurrencies}
+							bind:value={dashboardCurrency}
+						/>
+					</div>
+				{/if}
 
 				{#if dashboardSelectedComparison && dashboardCurrency}
 					<div class="report-summary-grid dashboard-summary-grid" aria-label={`Resumen mensual en ${dashboardCurrency}`}>
@@ -216,6 +241,27 @@
 						</div>
 					{/if}
 				{/if}
+
+				<section class="report-panel dashboard-budget-panel" aria-label={`Presupuesto mensual en ${dashboardCurrency ?? 'la moneda seleccionada'}`}>
+					{#if dashboardBudgetError}
+						<div class="state-block">
+							<p class="error-message" role="alert">No se pudo cargar el presupuesto mensual.</p>
+							<button class="secondary-button" type="button" onclick={() => void retryDashboardBudget()} disabled={dashboardRetryingBudget}>
+								{dashboardRetryingBudget ? 'Reintentando…' : 'Reintentar presupuesto'}
+							</button>
+						</div>
+					{:else if dashboardLoad?.budget.data && dashboardCurrency}
+						<BudgetProgressList
+							currency={dashboardCurrency}
+							title="Presupuesto del mes"
+							description="Límite mensual completo frente al gasto acumulado hasta hoy."
+							items={dashboardBudgetItems}
+							emptyLabel="No hay presupuestos para esta moneda este mes."
+						/>
+					{:else}
+						<p class="empty-state">No hay presupuestos para mostrar.</p>
+					{/if}
+				</section>
 
 				<div class="dashboard-detail-grid">
 					{#if dashboardCurrency}

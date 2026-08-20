@@ -1751,6 +1751,17 @@ textarea {
 	margin-bottom: var(--space-6);
 }
 
+.dashboard-budget-panel,
+.report-budget-panel {
+	display: grid;
+	gap: var(--space-4);
+}
+
+.dashboard-budget-panel .state-block,
+.report-budget-panel .state-block {
+	justify-items: start;
+}
+
 .dashboard-actions {
 	display: flex;
 	flex-wrap: wrap;
