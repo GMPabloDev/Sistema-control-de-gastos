@@ -1283,7 +1283,7 @@ as $$
     and account.user_id = subscription.user_id
   where period.user_id = auth.uid()
     and period.status = 'failed'
-  order by due_on, subscription_id, period_id;
+  order by 4, 1, 2;
 $$;
 
 drop trigger accounts_protect_financial_base_before_update on public.accounts;

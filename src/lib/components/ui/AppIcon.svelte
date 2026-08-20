@@ -6,7 +6,8 @@
 		| 'report'
 		| 'budget'
 		| 'category'
-		| 'payment-channel';
+		| 'payment-channel'
+		| 'subscription';
 
 	type Props = {
 		name: AppIconName;
@@ -57,6 +58,9 @@
 	{:else if name === 'payment-channel'}
 		<rect x="3.5" y="5.5" width="17" height="13" rx="2" />
 		<path d="M3.5 10h17M7 14.5h3" />
+	{:else if name === 'subscription'}
+		<rect x="4" y="5" width="16" height="14" rx="2" />
+		<path d="M8 3.5v3M16 3.5v3M4 9h16M8 13h3M8 16h5" />
 	{/if}
 </svg>
 

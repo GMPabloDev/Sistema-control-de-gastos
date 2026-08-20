@@ -5,8 +5,10 @@
 		open?: boolean;
 		title: string;
 		description: string;
-		confirmLabel: string;
-		cancelLabel?: string;
+	confirmLabel: string;
+	eyebrow?: string;
+	confirmingLabel?: string;
+	cancelLabel?: string;
 		confirming?: boolean;
 		id?: string;
 		onconfirm?: () => void | Promise<void>;
@@ -18,6 +20,8 @@
 		title,
 		description,
 		confirmLabel,
+		eyebrow = 'Confirmar eliminación',
+		confirmingLabel = 'Procesando…',
 		cancelLabel = 'Cancelar',
 		confirming = false,
 		id = 'confirm-dialog',
@@ -83,7 +87,7 @@
 >
 	<form method="dialog" class="confirm-dialog-content">
 		<div>
-			<p class="eyebrow">Confirmar eliminación</p>
+			<p class="eyebrow">{eyebrow}</p>
 			<h2 id={titleId}>{title}</h2>
 			<p id={descriptionId} class="muted-text">{description}</p>
 		</div>
@@ -93,7 +97,7 @@
 				{cancelLabel}
 			</Button>
 			<Button variant="secondary" class="danger-button" type="button" onclick={handleConfirm} loading={confirming}>
-				{confirming ? 'Eliminando…' : confirmLabel}
+				{confirming ? confirmingLabel : confirmLabel}
 			</Button>
 		</div>
 	</form>

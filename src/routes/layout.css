@@ -999,6 +999,111 @@ textarea {
 	justify-items: stretch;
 }
 
+.subscriptions-page {
+	width: min(100%, 72rem);
+	margin: 0 auto;
+	padding: var(--space-8) var(--space-6) var(--space-12);
+}
+
+.subscriptions-content {
+	display: grid;
+	grid-template-columns: minmax(17rem, 21rem) minmax(0, 1fr);
+	align-items: start;
+	gap: var(--space-6);
+}
+
+.subscription-exceptions-panel {
+	grid-column: 1 / -1;
+}
+
+.subscription-card {
+	gap: var(--space-4);
+}
+
+.subscription-next-charge {
+	display: grid;
+	gap: 0.25rem;
+	flex-shrink: 0;
+	color: var(--color-text-muted);
+	font-size: 0.8rem;
+	text-align: right;
+}
+
+.subscription-next-charge strong {
+	color: var(--color-accent-strong);
+	font-size: 0.95rem;
+}
+
+.subscription-details {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.45rem 1rem;
+	padding-top: var(--space-3);
+	border-top: 1px solid var(--color-border);
+	color: var(--color-text-muted);
+	font-size: 0.85rem;
+}
+
+.subscription-form-note {
+	margin: 0;
+	color: var(--color-text-muted);
+	font-size: 0.85rem;
+}
+
+.subscription-form-note strong {
+	color: var(--color-accent-strong);
+}
+
+.subscription-exception-list {
+	display: grid;
+	gap: var(--space-3);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.subscription-exception-card {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--space-4);
+	padding: var(--space-4);
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius-md);
+	background: var(--color-surface-raised);
+}
+
+.subscription-exception-card > div:first-child {
+	display: grid;
+	gap: 0.3rem;
+}
+
+.subscription-exception-card strong {
+	color: var(--color-text);
+}
+
+.subscription-exception-card span,
+.subscription-exception-card small {
+	color: var(--color-text-muted);
+	font-size: 0.85rem;
+}
+
+.subscription-exception-card small {
+	font-family: var(--font-mono);
+	overflow-wrap: anywhere;
+}
+
+.movement-origin-badge {
+	width: fit-content;
+	padding: 0.25rem 0.5rem;
+	border: 1px solid rgb(227 182 93 / 55%);
+	border-radius: 999px;
+	color: var(--color-accent-strong);
+	background: rgb(227 182 93 / 10%);
+	font-size: 0.75rem;
+	font-weight: 700;
+}
+
 .budgets-page {
 	width: min(100%, 72rem);
 	margin: 0 auto;
@@ -1902,6 +2007,7 @@ textarea {
 	.movements-content,
 	.transfers-content,
 	.payment-channels-content,
+	.subscriptions-content,
 	.report-detail-grid,
 	.dashboard-detail-grid {
 		grid-template-columns: 1fr;
@@ -1947,6 +2053,7 @@ textarea {
 	.movements-page,
 	.transfers-page,
 	.payment-channels-page,
+	.subscriptions-page,
 	.reports-page {
 		padding: 1.5rem 1rem 2rem;
 	}
@@ -1978,6 +2085,10 @@ textarea {
 	}
 
 	.catalog-page .accounts-panel {
+		padding: var(--space-4);
+	}
+
+	.subscriptions-page .accounts-panel {
 		padding: var(--space-4);
 	}
 
@@ -2099,6 +2210,16 @@ textarea {
 
 	.account-balance {
 		align-self: flex-end;
+	}
+
+	.subscription-next-charge {
+		align-self: flex-start;
+		text-align: left;
+	}
+
+	.subscription-exception-card {
+		align-items: stretch;
+		flex-direction: column;
 	}
 
 	.movement-card-header,

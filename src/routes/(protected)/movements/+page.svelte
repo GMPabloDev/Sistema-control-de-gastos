@@ -561,7 +561,7 @@
 											<span aria-hidden="true">{movement.type === 'income' ? '↑' : '↓'}</span>
 											{movement.type === 'income' ? 'Ingreso' : 'Gasto'}
 										</span>
-										<span class="movement-account">{getAccountLabel(movement.account_id)}</span>
+									<span class="movement-account">{getAccountLabel(movement.account_id)}</span>
 									</div>
 									<span class:movement-income={movement.type === 'income'} class:movement-expense={movement.type === 'expense'} class="movement-amount">
 										{formatMovementAmount(movement)}
@@ -571,7 +571,10 @@
 								<div class="movement-details">
 									<time class="movement-date" datetime={movement.occurred_on}>{formatMovementDate(movement.occurred_on)}</time>
 									<span class="movement-category">Categoría: {getCategoryLabel(movement.category_id)}</span>
-									<span class="movement-channel">Canal: {getPaymentChannelLabel(movement.payment_channel_id)}{getPaymentChannel(movement.payment_channel_id)?.is_archived ? ' · Archivado' : ''}</span>
+								<span class="movement-channel">Canal: {getPaymentChannelLabel(movement.payment_channel_id)}{getPaymentChannel(movement.payment_channel_id)?.is_archived ? ' · Archivado' : ''}</span>
+								{#if movement.subscription_period_id}
+									<span class="movement-origin-badge">Generado por suscripción</span>
+								{/if}
 									{#if movement.description}
 										<p class="movement-description">{movement.description}</p>
 									{/if}

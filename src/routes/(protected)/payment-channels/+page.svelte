@@ -382,7 +382,7 @@
 						id={`edit-payment-channel-account-${channel.id}`}
 						value={editingForm.accountId}
 						onchange={handleEditingAccountChange}
-						disabled={channel.movement_count > 0 || mutatingId !== null}
+						disabled={channel.movement_count > 0 || channel.subscription_count > 0 || mutatingId !== null}
 					>
 						{#each getSelectableAccounts(channel) as account (account.id)}
 							<option value={account.id}>{account.name} · {account.currency}{account.is_archived ? ' · Archivada' : ''}</option>
@@ -392,6 +392,9 @@
 
 				{#if channel.movement_count > 0}
 					<p class="account-protection-note">Tienes {channel.movement_count} movimiento{channel.movement_count === 1 ? '' : 's'}. La cuenta y la eliminación están protegidas.</p>
+				{/if}
+				{#if channel.subscription_count > 0}
+					<p class="account-protection-note">Tienes {channel.subscription_count} suscripción{channel.subscription_count === 1 ? '' : 'es'} vinculada{channel.subscription_count === 1 ? '' : 's'}. La cuenta y la eliminación están protegidas.</p>
 				{/if}
 				{#if editingError}
 					<p class="inline-error" role="alert">{editingError}</p>
@@ -416,6 +419,9 @@
 						{#if channel.movement_count > 0}
 							<span class="account-status-badge">{channel.movement_count} movimiento{channel.movement_count === 1 ? '' : 's'}</span>
 						{/if}
+						{#if channel.subscription_count > 0}
+							<span class="account-status-badge">{channel.subscription_count} suscripción{channel.subscription_count === 1 ? '' : 'es'}</span>
+						{/if}
 					</div>
 				</div>
 			</div>
@@ -424,13 +430,16 @@
 			{#if channel.movement_count > 0}
 				<p class="account-protection-note">Tienes {channel.movement_count} movimiento{channel.movement_count === 1 ? '' : 's'}. La cuenta y la eliminación están protegidas.</p>
 			{/if}
+			{#if channel.subscription_count > 0}
+				<p class="account-protection-note">Tienes {channel.subscription_count} suscripción{channel.subscription_count === 1 ? '' : 'es'} vinculada{channel.subscription_count === 1 ? '' : 's'}. La cuenta y la eliminación están protegidas.</p>
+			{/if}
 
 			<div class="account-actions" aria-label={`Acciones para ${channel.name}`}>
 				<Button variant="secondary" class="secondary-button compact-button" type="button" onclick={() => startEditing(channel)} disabled={mutatingId !== null}>Editar</Button>
-				<Button variant="secondary" class="secondary-button compact-button" type="button" onclick={() => void handleArchive(channel)} disabled={mutatingId !== null}>
+				<Button variant="secondary" class="secondary-button compact-button" type="button" onclick={() => void handleArchive(channel)} disabled={mutatingId !== null || channel.active_subscription_count > 0}>
 					{channel.is_archived ? 'Reactivar' : 'Archivar'}
 				</Button>
-				{#if channel.movement_count === 0}
+				{#if channel.movement_count === 0 && channel.subscription_count === 0}
 					<Button variant="secondary" class="danger-button compact-button" type="button" onclick={() => openDeleteDialog(channel)} disabled={mutatingId !== null}>Eliminar</Button>
 				{/if}
 			</div>

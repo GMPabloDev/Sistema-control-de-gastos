@@ -7,7 +7,8 @@ export type NavigationHref =
 	| '/reports'
 	| '/budgets'
 	| '/categories'
-	| '/payment-channels';
+	| '/payment-channels'
+	| '/subscriptions';
 
 export type NavigationItem = {
 	href: NavigationHref;
@@ -18,7 +19,8 @@ export type NavigationItem = {
 		| 'Reportes'
 		| 'Presupuestos'
 		| 'Categorías'
-		| 'Canales de pago';
+		| 'Canales de pago'
+		| 'Suscripciones';
 	icon: AppIconName;
 	mobilePlacement: 'bar' | 'more';
 };
@@ -35,7 +37,8 @@ export const navigationItems = [
 		label: 'Canales de pago',
 		icon: 'payment-channel',
 		mobilePlacement: 'more'
-	}
+	},
+	{ href: '/subscriptions', label: 'Suscripciones', icon: 'subscription', mobilePlacement: 'more' }
 ] as const satisfies readonly NavigationItem[];
 
 export const mobileNavigationItems = navigationItems.filter(

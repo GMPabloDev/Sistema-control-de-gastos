@@ -186,11 +186,15 @@
 	}
 
 	function hasFinancialHistory(account: Account) {
-		return account.movement_count + account.transfer_count > 0;
+		return account.movement_count + account.transfer_count + account.subscription_count > 0;
 	}
 
 	function hasPaymentChannels(account: Account) {
 		return account.payment_channel_count > 0;
+	}
+
+	function hasActiveSubscriptions(account: Account) {
+		return account.active_subscription_count > 0;
 	}
 
 	function formatBalance(value: string) {
@@ -228,7 +232,7 @@
 				<div class="form-grid">
 					<div class="form-field">
 						<label for={`edit-type-${account.id}`}>Tipo</label>
-						<select id={`edit-type-${account.id}`} bind:value={editingForm.type} disabled={hasPaymentChannels(account) || mutatingId !== null}>
+						<select id={`edit-type-${account.id}`} bind:value={editingForm.type} disabled={hasPaymentChannels(account) || account.subscription_count > 0 || mutatingId !== null}>
 							{#each accountTypes as type}
 								<option value={type}>{type === 'cash' ? 'Efectivo' : 'Banco'}</option>
 							{/each}
@@ -267,6 +271,9 @@
 				{#if hasPaymentChannels(account)}
 					<p class="account-protection-note">Tiene {account.payment_channel_count} canal{account.payment_channel_count === 1 ? '' : 'es'} de pago. El tipo y la eliminación están protegidos.</p>
 				{/if}
+				{#if account.subscription_count > 0}
+					<p class="account-protection-note">Tiene {account.subscription_count} suscripción{account.subscription_count === 1 ? '' : 'es'} vinculada{account.subscription_count === 1 ? '' : 's'}. La relación financiera y la eliminación están protegidas.</p>
+				{/if}
 
 				{#if editingError}
 					<p class="inline-error" role="alert">{editingError}</p>
@@ -296,6 +303,9 @@
 						{#if hasPaymentChannels(account)}
 							<span class="account-status-badge"><span aria-hidden="true">●</span> {account.payment_channel_count} canal{account.payment_channel_count === 1 ? '' : 'es'}</span>
 						{/if}
+						{#if account.subscription_count > 0}
+							<span class="account-status-badge"><span aria-hidden="true">●</span> {account.subscription_count} suscripción{account.subscription_count === 1 ? '' : 'es'}</span>
+						{/if}
 					</div>
 				</div>
 				<div class="account-balance">
@@ -309,10 +319,10 @@
 				<Button variant="secondary" class="secondary-button compact-button" type="button" onclick={() => startEditing(account)} disabled={mutatingId !== null}>
 					Editar
 				</Button>
-				<Button variant="secondary" class="secondary-button compact-button" type="button" onclick={() => void handleArchive(account)} disabled={mutatingId !== null}>
+					<Button variant="secondary" class="secondary-button compact-button" type="button" onclick={() => void handleArchive(account)} disabled={mutatingId !== null || hasActiveSubscriptions(account)}>
 					{account.is_archived ? 'Reactivar' : 'Archivar'}
 				</Button>
-				{#if !hasFinancialHistory(account) && !hasPaymentChannels(account)}
+					{#if !hasFinancialHistory(account) && !hasPaymentChannels(account) && account.subscription_count === 0}
 					<Button variant="secondary" class="danger-button compact-button" type="button" onclick={() => openDeleteDialog(account)} disabled={mutatingId !== null}>
 						Eliminar
 					</Button>

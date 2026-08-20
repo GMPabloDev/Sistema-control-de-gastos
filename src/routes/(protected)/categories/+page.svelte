@@ -201,7 +201,7 @@
 					<select
 						id={`edit-category-type-${category.id}`}
 						bind:value={editingForm.type}
-						disabled={category.movement_count > 0 || category.budget_count > 0 || mutatingId !== null}
+						disabled={category.movement_count > 0 || category.budget_count > 0 || category.subscription_count > 0 || mutatingId !== null}
 					>
 						{#each categoryTypes as type}
 							<option value={type}>{categoryTypeLabel(type)}</option>
@@ -209,7 +209,7 @@
 					</select>
 				</div>
 
-				{#if category.movement_count > 0 || category.budget_count > 0}
+				{#if category.movement_count > 0 || category.budget_count > 0 || category.subscription_count > 0}
 					<p class="account-protection-note">
 						{#if category.movement_count > 0}
 							Tienes {category.movement_count} movimiento{category.movement_count === 1 ? '' : 's'}.
@@ -217,6 +217,10 @@
 						{#if category.budget_count > 0}
 							{category.movement_count > 0 ? ' ' : ''}
 							Tienes {category.budget_count} presupuesto{category.budget_count === 1 ? '' : 's'}.
+						{/if}
+						{#if category.subscription_count > 0}
+							{category.movement_count > 0 || category.budget_count > 0 ? ' ' : ''}
+							Tienes {category.subscription_count} suscripción{category.subscription_count === 1 ? '' : 'es'} vinculada{category.subscription_count === 1 ? '' : 's'}.
 						{/if}
 						El tipo y la eliminación están protegidos.
 					</p>
@@ -250,6 +254,9 @@
 						{#if category.budget_count > 0}
 							<span class="account-status-badge">{category.budget_count} presupuesto{category.budget_count === 1 ? '' : 's'}</span>
 						{/if}
+						{#if category.subscription_count > 0}
+							<span class="account-status-badge">{category.subscription_count} suscripción{category.subscription_count === 1 ? '' : 'es'}</span>
+						{/if}
 					</div>
 				</div>
 			</div>
@@ -258,10 +265,10 @@
 				<Button variant="secondary" class="secondary-button compact-button" type="button" onclick={() => startEditing(category)} disabled={mutatingId !== null}>
 					Editar
 				</Button>
-				<Button variant="secondary" class="secondary-button compact-button" type="button" onclick={() => void handleArchive(category)} disabled={mutatingId !== null}>
+				<Button variant="secondary" class="secondary-button compact-button" type="button" onclick={() => void handleArchive(category)} disabled={mutatingId !== null || category.active_subscription_count > 0}>
 					{category.is_archived ? 'Reactivar' : 'Archivar'}
 				</Button>
-				{#if category.movement_count === 0 && category.budget_count === 0}
+				{#if category.movement_count === 0 && category.budget_count === 0 && category.subscription_count === 0}
 					<Button variant="secondary" class="danger-button compact-button" type="button" onclick={() => openDeleteDialog(category)} disabled={mutatingId !== null}>
 						Eliminar
 					</Button>
