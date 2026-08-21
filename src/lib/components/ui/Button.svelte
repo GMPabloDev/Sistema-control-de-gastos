@@ -1,9 +1,11 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
+	import AppIcon, { type AppIconName } from './AppIcon.svelte';
 
 	type Props = {
 		children: Snippet;
 		variant?: 'primary' | 'secondary' | 'ghost';
+		icon?: AppIconName;
 		loading?: boolean;
 		disabled?: boolean;
 		type?: 'button' | 'submit' | 'reset';
@@ -21,6 +23,7 @@
 	let {
 		children,
 		variant = 'primary',
+		icon,
 		loading = false,
 		disabled = false,
 		type = 'button',
@@ -49,9 +52,11 @@
 	aria-controls={ariaControls}
 	aria-busy={loading ? 'true' : undefined}
 	class={`ui-button ui-button--${variant} ${className}`}
->
+	>
 	{#if loading}
 		<span class="ui-button-spinner" aria-hidden="true"></span>
+	{:else if icon}
+		<AppIcon name={icon} size="sm" />
 	{/if}
 	<span class="ui-button-label">{@render children()}</span>
 </button>
@@ -65,10 +70,11 @@
 		min-height: var(--touch-target-min);
 		padding: var(--space-3) var(--space-4);
 		border: 1px solid transparent;
-		border-radius: var(--radius-sm);
+		border-radius: var(--radius-md);
 		font: inherit;
 		font-weight: 700;
 		line-height: 1.2;
+		text-decoration: none;
 		transition:
 			background-color 150ms ease,
 			border-color 150ms ease,
@@ -82,11 +88,20 @@
 
 	.ui-button:disabled {
 		cursor: not-allowed;
-		opacity: 0.6;
+		transform: none;
+		opacity: 1;
+		color: var(--color-text-muted);
+		border-color: var(--color-border);
+		background: var(--color-surface);
+	}
+
+	.ui-button[aria-busy='true'] {
+		cursor: progress;
 	}
 
 	.ui-button--primary {
 		color: var(--color-on-accent);
+		border-color: var(--color-accent);
 		background: var(--color-accent);
 	}
 
@@ -96,12 +111,13 @@
 
 	.ui-button--secondary {
 		color: var(--color-text);
-		border-color: var(--color-border);
-		background: var(--color-surface-raised);
+		border-color: var(--color-border-strong);
+		background: var(--color-surface);
 	}
 
 	.ui-button--secondary:hover:not(:disabled) {
 		border-color: var(--color-accent);
+		background: var(--color-surface-raised);
 	}
 
 	.ui-button--ghost {
@@ -111,7 +127,7 @@
 
 	.ui-button--ghost:hover:not(:disabled) {
 		color: var(--color-text);
-		background: rgb(255 255 255 / 6%);
+		background: var(--color-accent-surface);
 	}
 
 	.ui-button-label {

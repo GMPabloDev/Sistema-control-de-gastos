@@ -244,7 +244,13 @@
 				<div class="account-identity">
 					<strong>{category.name}</strong>
 					<div class="account-labels">
-						<span class="account-type-badge">{categoryTypeLabel(category.type)}</span>
+						<span
+							class:category-type-income={category.type === 'income'}
+							class:category-type-expense={category.type === 'expense'}
+							class="account-type-badge"
+						>
+							{categoryTypeLabel(category.type)}
+						</span>
 						{#if category.is_archived}
 							<span class="account-status-badge"><span aria-hidden="true">●</span> Archivada</span>
 						{/if}

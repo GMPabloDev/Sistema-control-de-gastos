@@ -2,6 +2,7 @@
 	import { onMount } from 'svelte';
 	import ConfirmDialog from '$lib/components/operations/ConfirmDialog.svelte';
 	import Button from '$lib/components/ui/Button.svelte';
+	import AppIcon from '$lib/components/ui/AppIcon.svelte';
 	import Surface from '$lib/components/ui/Surface.svelte';
 	import { listAccounts } from '$lib/accounts/account-service';
 	import type { Account } from '$lib/accounts/types';
@@ -558,7 +559,7 @@
 								<div class="movement-card-header">
 									<div>
 										<span class:movement-kind-income={movement.type === 'income'} class:movement-kind-expense={movement.type === 'expense'} class="movement-kind-badge">
-											<span aria-hidden="true">{movement.type === 'income' ? '↑' : '↓'}</span>
+											<AppIcon name={movement.type === 'income' ? 'income' : 'expense'} size="sm" />
 											{movement.type === 'income' ? 'Ingreso' : 'Gasto'}
 										</span>
 									<span class="movement-account">{getAccountLabel(movement.account_id)}</span>

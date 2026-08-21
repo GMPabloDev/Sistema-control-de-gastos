@@ -190,8 +190,8 @@
 	.upcoming-subscriptions__total {
 		align-items: baseline;
 		padding: var(--space-3) var(--space-4);
-		border-left: 3px solid var(--color-accent);
-		background: var(--color-surface-raised);
+		border-left: 3px solid var(--color-expense);
+		background: var(--color-expense-surface);
 	}
 
 	.upcoming-subscriptions__total span,
@@ -222,9 +222,9 @@
 	.upcoming-subscriptions__count {
 		min-width: 1.75rem;
 		padding: 0.25rem 0.5rem;
-		border: 1px solid rgb(223 140 125 / 55%);
+		border: 1px solid var(--color-status-error-border);
 		border-radius: 999px;
-		color: var(--color-expense);
+		color: var(--color-status-error);
 		font-size: 0.8rem;
 		font-weight: 800;
 		text-align: center;
@@ -266,10 +266,6 @@
 	}
 
 	.upcoming-subscriptions__amount strong {
-		color: var(--color-accent-strong);
-	}
-
-	.upcoming-subscriptions__item--failed .upcoming-subscriptions__amount strong {
 		color: var(--color-expense);
 	}
 

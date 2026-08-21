@@ -44,35 +44,35 @@
 	}
 
 	.ui-alert--error {
-		border-color: rgb(223 140 125 / 55%);
-		color: var(--color-expense);
-		background: rgb(223 140 125 / 10%);
+		border-color: var(--color-status-error-border);
+		color: var(--color-status-error);
+		background: var(--color-status-error-surface);
 	}
 
 	.ui-alert--error .ui-alert-mark {
 		color: var(--color-canvas);
-		background: var(--color-expense);
+		background: var(--color-status-error);
 	}
 
 	.ui-alert--info {
-		border-color: rgb(227 182 93 / 45%);
-		color: var(--color-text-muted);
-		background: rgb(227 182 93 / 8%);
+		border-color: var(--color-status-info-border);
+		color: var(--color-status-info);
+		background: var(--color-status-info-surface);
 	}
 
 	.ui-alert--info .ui-alert-mark {
 		color: var(--color-canvas);
-		background: var(--color-accent);
+		background: var(--color-status-info);
 	}
 
 	.ui-alert--success {
-		border-color: rgb(145 185 154 / 55%);
-		color: var(--color-income);
-		background: rgb(145 185 154 / 10%);
+		border-color: var(--color-status-success-border);
+		color: var(--color-status-success);
+		background: var(--color-status-success-surface);
 	}
 
 	.ui-alert--success .ui-alert-mark {
 		color: var(--color-canvas);
-		background: var(--color-income);
+		background: var(--color-status-success);
 	}
 </style>

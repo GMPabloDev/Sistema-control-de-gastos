@@ -86,7 +86,7 @@
 		{/if}
 		<p class="app-account-label">Sesión activa</p>
 		<p class="user-email">{auth.state.user?.email}</p>
-		<Button variant="ghost" loading={signingOut} onclick={onSignOut}>
+		<Button icon="logout" variant="ghost" loading={signingOut} onclick={onSignOut}>
 			{signingOut ? 'Cerrando sesión…' : 'Cerrar sesión'}
 		</Button>
 	</div>
@@ -104,15 +104,15 @@
 			<span>{item.label}</span>
 		</a>
 	{/each}
-	<button
-		class:active={moreOpen || moreNavigationItems.some((item) => isActive(item.href))}
+		<button
+			class:active={moreOpen || moreNavigationItems.some((item) => isActive(item.href))}
 		class="app-bottom-link"
 		type="button"
 		aria-controls="more-menu"
 		aria-expanded={moreOpen}
-		onclick={openMore}
-	>
-		<span class="app-more-glyph" aria-hidden="true">•••</span>
+			onclick={openMore}
+		>
+		<AppIcon name="more" size="sm" />
 		<span>Más</span>
 	</button>
 </nav>
@@ -132,7 +132,10 @@
 				<p class="eyebrow">Navegación</p>
 				<h2 id="more-menu-title">Más</h2>
 			</div>
-			<button data-dialog-close class="app-dialog-close" type="button" onclick={closeMore}>Cerrar</button>
+			<button data-dialog-close class="app-dialog-close" type="button" onclick={closeMore}>
+				<AppIcon name="close" size="sm" />
+				<span>Cerrar</span>
+			</button>
 		</div>
 
 		<nav class="app-more-nav" aria-label="Más opciones">
@@ -153,7 +156,7 @@
 		<div class="app-more-account">
 			<p class="app-account-label">Sesión activa</p>
 			<p class="user-email">{auth.state.user?.email}</p>
-			<Button variant="secondary" loading={signingOut} onclick={onSignOut}>
+			<Button icon="logout" variant="secondary" loading={signingOut} onclick={onSignOut}>
 				{signingOut ? 'Cerrando sesión…' : 'Cerrar sesión'}
 			</Button>
 			{#if signOutError}

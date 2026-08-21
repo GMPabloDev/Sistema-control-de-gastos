@@ -122,7 +122,7 @@
 	}
 
 	.ui-field-error {
-		color: var(--color-expense);
+		color: var(--color-status-error);
 	}
 
 	.ui-field-control {
@@ -145,7 +145,7 @@
 	}
 
 	.ui-field-control input.error {
-		border-color: var(--color-expense);
+		border-color: var(--color-status-error);
 	}
 
 	.ui-field-control input:has(+ .ui-field-action) {
@@ -169,6 +169,6 @@
 	}
 
 	.ui-field-action:hover:not(:disabled) {
-		background: rgb(227 182 93 / 12%);
+		background: var(--color-accent-surface);
 	}
 </style>

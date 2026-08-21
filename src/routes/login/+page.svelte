@@ -111,7 +111,7 @@
 					</div>
 				{/if}
 
-				<Button type="submit" loading={submitting} disabled={submitting}>
+				<Button icon="arrow-right" type="submit" loading={submitting} disabled={submitting}>
 					{submitting ? 'Ingresando…' : 'Ingresar'}
 				</Button>
 			</form>

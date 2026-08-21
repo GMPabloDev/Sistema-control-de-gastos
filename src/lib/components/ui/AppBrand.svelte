@@ -36,7 +36,7 @@
 		place-items: center;
 		height: 2.25rem;
 		width: 2.25rem;
-		border: 1px solid rgb(227 182 93 / 45%);
+		border: 1px solid var(--color-accent-border);
 		border-radius: var(--radius-md);
 		color: var(--color-accent);
 		background: var(--color-surface-raised);

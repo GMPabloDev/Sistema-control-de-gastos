@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { Currency } from '$lib/accounts/types';
-import type { BudgetProgress } from '$lib/budgets/types';
+	import type { BudgetProgress } from '$lib/budgets/types';
 
 	type Props = {
 		currency: Currency;
@@ -132,7 +132,7 @@ import type { BudgetProgress } from '$lib/budgets/types';
 
 	.budget-progress-list__currency {
 		padding: 0.3rem 0.55rem;
-		border: 1px solid rgb(227 182 93 / 55%);
+		border: 1px solid var(--color-accent-border);
 		border-radius: 999px;
 		color: var(--color-accent-strong);
 		font-size: 0.8rem;
@@ -184,16 +184,19 @@ import type { BudgetProgress } from '$lib/budgets/types';
 	}
 
 	.budget-progress-list__status--available {
-		color: var(--color-income);
+		color: var(--color-status-success);
 	}
 
-	.budget-progress-list__status--exhausted,
+	.budget-progress-list__status--exhausted {
+		color: var(--color-status-warning);
+	}
+
 	.budget-progress-list__status--incomplete {
-		color: var(--color-accent-strong);
+		color: var(--color-status-info);
 	}
 
 	.budget-progress-list__status--exceeded {
-		color: var(--color-expense);
+		color: var(--color-status-error);
 	}
 
 	.budget-progress-list__metrics {
@@ -215,6 +218,10 @@ import type { BudgetProgress } from '$lib/budgets/types';
 		text-align: right;
 	}
 
+	.budget-progress-list__metrics > div:nth-child(2) dd {
+		color: var(--color-expense);
+	}
+
 	.budget-progress-list__bar {
 		height: 0.55rem;
 		overflow: hidden;
@@ -226,16 +233,16 @@ import type { BudgetProgress } from '$lib/budgets/types';
 		display: block;
 		height: 100%;
 		border-radius: inherit;
-		background: var(--color-income);
+		background: var(--color-status-success);
 		transition: width 180ms ease;
 	}
 
 	.budget-progress-list__fill--exhausted {
-		background: var(--color-accent);
+		background: var(--color-status-warning);
 	}
 
 	.budget-progress-list__fill--exceeded {
-		background: var(--color-expense);
+		background: var(--color-status-error);
 	}
 
 	.budget-progress-list__percentage,

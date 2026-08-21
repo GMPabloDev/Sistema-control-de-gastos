@@ -7,7 +7,20 @@
 		| 'budget'
 		| 'category'
 		| 'payment-channel'
-		| 'subscription';
+		| 'subscription'
+		| 'add'
+		| 'save'
+		| 'edit'
+		| 'refresh'
+		| 'close'
+		| 'trash'
+		| 'archive'
+		| 'check'
+		| 'arrow-right'
+		| 'logout'
+		| 'more'
+		| 'income'
+		| 'expense';
 
 	type Props = {
 		name: AppIconName;
@@ -61,6 +74,38 @@
 	{:else if name === 'subscription'}
 		<rect x="4" y="5" width="16" height="14" rx="2" />
 		<path d="M8 3.5v3M16 3.5v3M4 9h16M8 13h3M8 16h5" />
+	{:else if name === 'add'}
+		<path d="M12 5v14M5 12h14" />
+	{:else if name === 'save'}
+		<path d="M5 4h11l3 3v13H5z" />
+		<path d="M8 4v5h7V4M8 20v-6h8v6" />
+	{:else if name === 'edit'}
+		<path d="m5 16-.75 3.75L8 19l10.5-10.5a2.12 2.12 0 0 0-3-3z" />
+		<path d="m13.5 7.5 3 3" />
+	{:else if name === 'refresh'}
+		<path d="M20 11a8 8 0 0 0-14.5-4.5L4 8" />
+		<path d="M4 4v4h4M4 13a8 8 0 0 0 14.5 4.5L20 16" />
+		<path d="M20 20v-4h-4" />
+	{:else if name === 'close'}
+		<path d="m6 6 12 12M18 6 6 18" />
+	{:else if name === 'trash'}
+		<path d="M4 7h16M10 11v5M14 11v5M6 7l1 13h10l1-13M9 7V4h6v3" />
+	{:else if name === 'archive'}
+		<path d="M4 7h16v13H4zM3 4h18v3H3zM9 12h6" />
+	{:else if name === 'check'}
+		<path d="m5 12 4 4L19 6" />
+	{:else if name === 'arrow-right'}
+		<path d="M5 12h14M13 6l6 6-6 6" />
+	{:else if name === 'logout'}
+		<path d="M10 5H5v14h5M14 8l4 4-4 4M18 12H9" />
+	{:else if name === 'more'}
+		<circle cx="5" cy="12" r="1" fill="currentColor" />
+		<circle cx="12" cy="12" r="1" fill="currentColor" />
+		<circle cx="19" cy="12" r="1" fill="currentColor" />
+	{:else if name === 'income'}
+		<path d="M12 19V5M6 11l6-6 6 6" />
+	{:else if name === 'expense'}
+		<path d="M12 5v14M6 13l6 6 6-6" />
 	{/if}
 </svg>
 

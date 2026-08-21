@@ -32,7 +32,10 @@
 	}
 </script>
 
-<section class="report-category-list" aria-labelledby={`${title.replaceAll(' ', '-').toLowerCase()}-title`}>
+<section
+	class={`report-category-list report-category-list--${items[0]?.metric ?? 'neutral'}`}
+	aria-labelledby={`${title.replaceAll(' ', '-').toLowerCase()}-title`}
+>
 	<header>
 		<h3 id={`${title.replaceAll(' ', '-').toLowerCase()}-title`}>{title}</h3>
 		{#if description}
@@ -145,6 +148,22 @@
 		height: 100%;
 		border-radius: inherit;
 		background: var(--color-accent);
+	}
+
+	.report-category-list--income .report-category-list__heading strong {
+		color: var(--color-income);
+	}
+
+	.report-category-list--income .report-category-list__bar span {
+		background: var(--color-income);
+	}
+
+	.report-category-list--expense .report-category-list__heading strong {
+		color: var(--color-expense);
+	}
+
+	.report-category-list--expense .report-category-list__bar span {
+		background: var(--color-expense);
 	}
 
 	.report-category-list__share {

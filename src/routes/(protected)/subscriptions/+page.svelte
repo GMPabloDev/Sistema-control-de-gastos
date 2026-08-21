@@ -430,9 +430,11 @@
 				<div class="account-identity">
 					<strong>{subscription.name}</strong>
 					<div class="account-labels">
-						<span class="account-type-badge">Mensual</span>
-						<span class="account-status-badge">{subscription.cancelled_at ? 'Cancelada' : 'Activa'}</span>
-						<span class="account-status-badge">{formatAmount(subscription.amount, getAccountCurrency(subscription.account_id))}</span>
+						<span class="account-type-badge subscription-kind-badge">Mensual</span>
+						<span class:subscription-status-cancelled={subscription.cancelled_at !== null} class:subscription-status-active={subscription.cancelled_at === null} class="account-status-badge">
+							{subscription.cancelled_at ? 'Cancelada' : 'Activa'}
+						</span>
+						<span class="account-status-badge subscription-amount-badge">{formatAmount(subscription.amount, getAccountCurrency(subscription.account_id))}</span>
 					</div>
 				</div>
 				<div class="subscription-next-charge">

@@ -36,10 +36,10 @@
 		justify-content: space-between;
 		gap: var(--space-3);
 		padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
-		border: 1px solid rgb(145 185 154 / 55%);
+		border: 1px solid var(--color-status-success-border);
 		border-radius: var(--radius-md);
 		color: var(--color-text);
-		background: var(--color-surface-raised);
+		background: var(--color-status-success-surface);
 		box-shadow: 0 1rem 2.5rem rgb(0 0 0 / 30%);
 		pointer-events: auto;
 	}
@@ -51,7 +51,7 @@
 		align-self: stretch;
 		margin-left: calc(var(--space-4) * -1);
 		border-radius: 999px;
-		background: var(--color-income);
+		background: var(--color-status-success);
 	}
 
 	.ui-toast button {

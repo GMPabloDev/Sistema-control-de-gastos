@@ -77,7 +77,17 @@
 		padding: var(--space-4);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-md);
-		background: var(--color-surface-raised);
+		background: var(--color-surface);
+	}
+
+	.report-comparison-card--income {
+		border-color: var(--color-income-border);
+		background: var(--color-income-surface);
+	}
+
+	.report-comparison-card--expense {
+		border-color: var(--color-expense-border);
+		background: var(--color-expense-surface);
 	}
 
 	.report-comparison-card__header {
@@ -155,14 +165,8 @@
 		font-weight: 700;
 	}
 
-	.report-comparison-change--up {
-		color: var(--color-income);
-	}
-
-	.report-comparison-change--down {
-		color: var(--color-expense);
-	}
-
+	.report-comparison-change--up,
+	.report-comparison-change--down,
 	.report-comparison-change--same,
 	.report-comparison-change--unavailable {
 		color: var(--color-text-muted);
