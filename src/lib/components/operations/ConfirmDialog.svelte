@@ -93,10 +93,10 @@
 		</div>
 
 		<div class="confirm-dialog-actions">
-			<Button variant="secondary" type="button" onclick={closeDialog} disabled={confirming}>
+			<Button icon="close" variant="secondary" type="button" onclick={closeDialog} disabled={confirming}>
 				{cancelLabel}
 			</Button>
-			<Button variant="secondary" class="danger-button" type="button" onclick={handleConfirm} loading={confirming}>
+			<Button icon="trash" variant="secondary" class="danger-button" type="button" onclick={handleConfirm} loading={confirming}>
 				{confirming ? confirmingLabel : confirmLabel}
 			</Button>
 		</div>

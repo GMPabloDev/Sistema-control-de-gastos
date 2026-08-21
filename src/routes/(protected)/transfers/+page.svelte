@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import ConfirmDialog from '$lib/components/operations/ConfirmDialog.svelte';
+	import AppIcon from '$lib/components/ui/AppIcon.svelte';
 	import Button from '$lib/components/ui/Button.svelte';
 	import Surface from '$lib/components/ui/Surface.svelte';
 	import { listAccounts } from '$lib/accounts/account-service';
@@ -350,7 +351,8 @@
 				{/if}
 
 				<div class="form-actions">
-					<Button
+						<Button
+							icon="transfer"
 						class="primary-button"
 						type="submit"
 						disabled={submitting || mutatingId !== null || !form.sourceAccountId || !form.destinationAccountId || !hasCreateDestination()}
@@ -372,7 +374,7 @@
 			{:else if loadError}
 				<div class="state-block">
 					<p class="error-message" role="alert">{loadError}</p>
-					<Button variant="secondary" class="secondary-button" type="button" onclick={() => void loadData()}>Reintentar</Button>
+					<Button icon="refresh" variant="secondary" class="secondary-button" type="button" onclick={() => void loadData()}>Reintentar</Button>
 				</div>
 			{:else if transfers.length === 0}
 				<p class="empty-state">Todavía no tienes transferencias registradas.</p>
@@ -435,16 +437,16 @@
 									{/if}
 
 									<div class="account-actions" aria-label={`Acciones para la transferencia ${transfer.id}`}>
-										<Button class="primary-button compact-button" type="submit" disabled={mutatingId !== null || !editingForm.sourceAccountId || !editingForm.destinationAccountId || !hasEditingDestination(transfer)}>
+										<Button icon="save" class="primary-button compact-button" type="submit" disabled={mutatingId !== null || !editingForm.sourceAccountId || !editingForm.destinationAccountId || !hasEditingDestination(transfer)}>
 											{mutatingId === transfer.id ? 'Guardando…' : 'Guardar cambios'}
 										</Button>
-										<Button variant="secondary" class="secondary-button compact-button" type="button" onclick={cancelEditing} disabled={mutatingId !== null}>Cancelar</Button>
+										<Button icon="close" variant="secondary" class="secondary-button compact-button" type="button" onclick={cancelEditing} disabled={mutatingId !== null}>Cancelar</Button>
 									</div>
 								</form>
 							{:else}
 								<div class="transfer-card-header">
 									<div class="transfer-route">
-										<span class="transfer-kind-badge"><span aria-hidden="true">↔</span> Transferencia</span>
+										<span class="transfer-kind-badge"><AppIcon name="transfer" size="sm" /> Transferencia</span>
 										<strong>
 											{getAccountLabel(transfer.source_account_id)}
 											<span class="transfer-arrow" aria-hidden="true">→</span>
@@ -462,8 +464,8 @@
 								</div>
 
 								<div class="account-actions" aria-label={`Acciones para la transferencia ${transfer.id}`}>
-									<Button variant="secondary" class="secondary-button compact-button" type="button" onclick={() => startEditing(transfer)} disabled={mutatingId !== null}>Editar</Button>
-									<Button variant="secondary" class="danger-button compact-button" type="button" onclick={() => openDeleteDialog(transfer)} disabled={mutatingId !== null}>Eliminar</Button>
+									<Button icon="edit" variant="secondary" class="secondary-button compact-button" type="button" onclick={() => startEditing(transfer)} disabled={mutatingId !== null}>Editar</Button>
+									<Button icon="trash" variant="secondary" class="danger-button compact-button" type="button" onclick={() => openDeleteDialog(transfer)} disabled={mutatingId !== null}>Eliminar</Button>
 								</div>
 
 								{#if mutationErrorId === transfer.id && mutationError}

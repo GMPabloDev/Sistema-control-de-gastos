@@ -128,27 +128,12 @@ a:focus-visible {
 	}
 }
 
-.auth-shell,
-.app-shell {
+.auth-shell {
 	display: grid;
 	place-items: center;
 	min-height: 100vh;
 	padding: 1.5rem;
 	box-sizing: border-box;
-}
-
-.auth-card,
-.welcome-card {
-	width: min(100%, 28rem);
-	padding: clamp(1.5rem, 5vw, 2.5rem);
-	border: 1px solid var(--color-border);
-	border-radius: 1rem;
-	background: var(--color-surface);
-	box-shadow: 0 1.5rem 4rem rgb(0 0 0 / 25%);
-}
-
-.welcome-card {
-	width: min(100%, 48rem);
 }
 
 .login-shell {
@@ -237,10 +222,6 @@ a:focus-visible {
 .login-panel form .ui-button {
 	width: 100%;
 	margin-top: var(--space-2);
-}
-
-.auth-heading {
-	margin-bottom: 2rem;
 }
 
 .eyebrow {
@@ -443,9 +424,9 @@ textarea {
 
 .accounts-panel {
 	padding: 1.5rem;
-	border: 1px solid #2b3a4f;
+	border: 1px solid var(--color-border);
 	border-radius: 1rem;
-	background: rgb(20 27 38 / 94%);
+	background: var(--color-surface);
 }
 
 .section-heading {
@@ -455,7 +436,7 @@ textarea {
 .section-heading h2,
 .group-heading h3 {
 	margin: 0;
-	color: #f8fafc;
+	color: var(--color-text);
 }
 
 .section-heading h2 {
@@ -504,8 +485,8 @@ textarea {
 	min-width: 1.75rem;
 	padding: 0.15rem 0.45rem;
 	border-radius: 999px;
-	color: #bae6fd;
-	background: #26364b;
+	color: var(--color-text-muted);
+	background: var(--color-surface-raised);
 	font-size: 0.8rem;
 	text-align: center;
 }
@@ -522,9 +503,9 @@ textarea {
 	display: grid;
 	gap: 0.75rem;
 	padding: 1rem;
-	border: 1px solid #33465f;
-	border-radius: 0.75rem;
-	background: #182231;
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius-md);
+	background: var(--color-surface-raised);
 }
 
 .account-card-content {
@@ -535,7 +516,7 @@ textarea {
 }
 
 .account-card-editing {
-	border-color: #52647b;
+	border-color: var(--color-accent);
 }
 
 .account-edit-form {
@@ -550,11 +531,11 @@ textarea {
 }
 
 .account-edit-heading strong {
-	color: #f8fafc;
+	color: var(--color-text);
 }
 
 .account-edit-heading span {
-	color: #9eacc0;
+	color: var(--color-text-muted);
 	font-size: 0.85rem;
 }
 
@@ -577,64 +558,18 @@ textarea {
 	line-height: 1.45;
 }
 
-.delete-dialog {
-	position: fixed;
-	top: 50%;
-	left: 50%;
-	width: min(calc(100% - 2rem), 30rem);
-	max-height: calc(100vh - 2rem);
-	margin: 0;
-	padding: 0;
-	transform: translate(-50%, -50%);
-	overflow: auto;
-	border: 1px solid #52647b;
-	border-radius: 1rem;
-	color: #e8edf5;
-	background: #141b26;
-	box-shadow: 0 1.5rem 4rem rgb(0 0 0 / 45%);
-}
-
-.delete-dialog::backdrop {
-	background: rgb(4 8 14 / 72%);
-}
-
-.delete-dialog-content {
-	gap: 1.5rem;
-	padding: 1.5rem;
-}
-
-.delete-dialog-content h2 {
-	margin: 0;
-	color: #f8fafc;
-	font-size: 1.35rem;
-}
-
-.delete-dialog-content .muted-text {
-	margin-bottom: 0;
-}
-
-.delete-dialog-content strong {
-	color: #f8fafc;
-}
-
-.delete-dialog-actions {
-	display: flex;
-	justify-content: flex-end;
-	gap: 0.75rem;
-}
-
 .account-card strong,
 .account-type {
 	display: block;
 }
 
 .account-card strong {
-	color: #f8fafc;
+	color: var(--color-text);
 }
 
 .account-type {
 	margin-top: 0.25rem;
-	color: #9eacc0;
+	color: var(--color-text-muted);
 	font-size: 0.85rem;
 }
 
@@ -666,15 +601,15 @@ textarea {
 }
 
 .account-type-badge {
-	color: #bae6fd;
-	border-color: #256b8c;
-	background: rgb(14 116 144 / 22%);
+	color: var(--color-text-muted);
+	border-color: var(--color-border);
+	background: var(--color-surface);
 }
 
 .account-type-badge.account-type-bank {
-	color: #ddd6fe;
-	border-color: #6d5ca8;
-	background: rgb(109 92 168 / 22%);
+	color: var(--color-status-info);
+	border-color: var(--color-status-info-border);
+	background: var(--color-status-info-surface);
 }
 
 .account-type-icon {
@@ -683,34 +618,34 @@ textarea {
 	width: 1.1rem;
 	height: 1.1rem;
 	border-radius: 50%;
-	color: #10141b;
-	background: #7dd3fc;
+	color: var(--color-on-accent);
+	background: var(--color-accent);
 	font-size: 0.65rem;
 }
 
 .account-type-badge.account-type-bank .account-type-icon {
-	background: #c4b5fd;
+	background: var(--color-status-info);
 }
 
 .account-status-badge {
-	color: #fde68a;
-	border-color: #92752d;
-	background: rgb(146 117 45 / 20%);
+	color: var(--color-text-muted);
+	border-color: var(--color-border);
+	background: var(--color-surface);
 }
 
 .account-protection-note {
 	margin: 0;
 	padding: 0.65rem 0.75rem;
-	border-left: 3px solid #92752d;
-	color: #fde68a;
-	background: rgb(146 117 45 / 12%);
+	border-left: 3px solid var(--color-status-warning);
+	color: var(--color-status-warning);
+	background: var(--color-status-warning-surface);
 	font-size: 0.85rem;
 	line-height: 1.45;
 }
 
 .account-balance {
 	flex-shrink: 0;
-	color: #bae6fd;
+	color: var(--color-text);
 	font-variant-numeric: tabular-nums;
 	font-weight: 700;
 }
@@ -722,9 +657,9 @@ textarea {
 .empty-state {
 	margin: 0;
 	padding: 1rem;
-	border: 1px dashed #52647b;
-	border-radius: 0.75rem;
-	color: #a8b4c5;
+	border: 1px dashed var(--color-border-strong);
+	border-radius: var(--radius-md);
+	color: var(--color-text-muted);
 	text-align: center;
 }
 
@@ -862,14 +797,14 @@ textarea {
 
 .accounts-management-page .account-type-badge {
 	color: var(--color-accent-strong);
-	border-color: rgb(227 182 93 / 55%);
-	background: rgb(227 182 93 / 10%);
+	border-color: var(--color-accent-border);
+	background: var(--color-accent-surface);
 }
 
 .accounts-management-page .account-type-badge.account-type-bank {
-	color: var(--color-income);
-	border-color: rgb(145 185 154 / 55%);
-	background: rgb(145 185 154 / 10%);
+	color: var(--color-status-info);
+	border-color: var(--color-status-info-border);
+	background: var(--color-status-info-surface);
 }
 
 .accounts-management-page .account-type-icon {
@@ -878,19 +813,19 @@ textarea {
 }
 
 .accounts-management-page .account-type-badge.account-type-bank .account-type-icon {
-	background: var(--color-income);
+	background: var(--color-status-info);
 }
 
 .accounts-management-page .account-status-badge {
-	color: var(--color-accent-strong);
-	border-color: rgb(227 182 93 / 55%);
-	background: rgb(227 182 93 / 10%);
+	color: var(--color-text-muted);
+	border-color: var(--color-border);
+	background: var(--color-surface);
 }
 
 .accounts-management-page .account-protection-note {
-	border-left-color: var(--color-accent);
-	color: var(--color-accent-strong);
-	background: rgb(227 182 93 / 10%);
+	border-left-color: var(--color-status-warning);
+	color: var(--color-status-warning);
+	background: var(--color-status-warning-surface);
 }
 
 .accounts-management-page .inline-error,
@@ -1021,20 +956,56 @@ textarea {
 
 .catalog-page .account-type-badge {
 	color: var(--color-accent-strong);
-	border-color: rgb(227 182 93 / 55%);
-	background: rgb(227 182 93 / 10%);
+	border-color: var(--color-accent-border);
+	background: var(--color-accent-surface);
+}
+
+.catalog-page .category-type-income {
+	color: var(--color-income);
+	border-color: var(--color-income-border);
+	background: var(--color-income-surface);
+}
+
+.catalog-page .category-type-expense {
+	color: var(--color-expense);
+	border-color: var(--color-expense-border);
+	background: var(--color-expense-surface);
 }
 
 .catalog-page .account-status-badge {
 	color: var(--color-accent-strong);
-	border-color: rgb(227 182 93 / 55%);
-	background: rgb(227 182 93 / 10%);
+	border-color: var(--color-accent-border);
+	background: var(--color-accent-surface);
+}
+
+.catalog-page .subscription-kind-badge {
+	color: var(--color-text-muted);
+	border-color: var(--color-border);
+	background: var(--color-surface);
+}
+
+.catalog-page .subscription-status-active {
+	color: var(--color-status-success);
+	border-color: var(--color-status-success-border);
+	background: var(--color-status-success-surface);
+}
+
+.catalog-page .subscription-status-cancelled {
+	color: var(--color-status-warning);
+	border-color: var(--color-status-warning-border);
+	background: var(--color-status-warning-surface);
+}
+
+.catalog-page .subscription-amount-badge {
+	color: var(--color-expense);
+	border-color: var(--color-expense-border);
+	background: var(--color-expense-surface);
 }
 
 .catalog-page .account-protection-note {
-	border-left-color: var(--color-accent);
-	color: var(--color-accent-strong);
-	background: rgb(227 182 93 / 10%);
+	border-left-color: var(--color-status-warning);
+	color: var(--color-status-warning);
+	background: var(--color-status-warning-surface);
 }
 
 .catalog-page .inline-error,
@@ -1148,10 +1119,10 @@ textarea {
 .movement-origin-badge {
 	width: fit-content;
 	padding: 0.25rem 0.5rem;
-	border: 1px solid rgb(227 182 93 / 55%);
+	border: 1px solid var(--color-accent-border);
 	border-radius: 999px;
 	color: var(--color-accent-strong);
-	background: rgb(227 182 93 / 10%);
+	background: var(--color-accent-surface);
 	font-size: 0.75rem;
 	font-weight: 700;
 }
@@ -1260,22 +1231,27 @@ textarea {
 }
 
 .budget-status-badge--available {
-	color: var(--color-income);
-	border-color: rgb(145 185 154 / 55%);
-	background: rgb(145 185 154 / 10%);
+	color: var(--color-status-success);
+	border-color: var(--color-status-success-border);
+	background: var(--color-status-success-surface);
 }
 
-.budget-status-badge--exhausted,
+.budget-status-badge--exhausted {
+	color: var(--color-status-warning);
+	border-color: var(--color-status-warning-border);
+	background: var(--color-status-warning-surface);
+}
+
 .budget-status-badge--incomplete {
-	color: var(--color-accent-strong);
-	border-color: rgb(227 182 93 / 55%);
-	background: rgb(227 182 93 / 10%);
+	color: var(--color-status-info);
+	border-color: var(--color-status-info-border);
+	background: var(--color-status-info-surface);
 }
 
 .budget-status-badge--exceeded {
-	color: var(--color-expense);
-	border-color: rgb(223 140 125 / 55%);
-	background: rgb(223 140 125 / 10%);
+	color: var(--color-status-error);
+	border-color: var(--color-status-error-border);
+	background: var(--color-status-error-surface);
 }
 
 .budget-metrics {
@@ -1302,6 +1278,10 @@ textarea {
 	font-variant-numeric: tabular-nums;
 }
 
+.budget-metrics > div:nth-child(2) strong {
+	color: var(--color-expense);
+}
+
 .budget-progress {
 	display: grid;
 	gap: var(--space-2);
@@ -1319,16 +1299,16 @@ textarea {
 	height: 100%;
 	width: var(--budget-progress-width);
 	border-radius: inherit;
-	background: var(--color-income);
+	background: var(--color-status-success);
 	transition: width 180ms ease;
 }
 
 .budget-progress-fill--exhausted {
-	background: var(--color-accent);
+	background: var(--color-status-warning);
 }
 
 .budget-progress-fill--exceeded {
-	background: var(--color-expense);
+	background: var(--color-status-error);
 }
 
 .budget-progress-label,
@@ -1345,9 +1325,9 @@ textarea {
 .budget-coverage-note,
 .budget-readonly-note {
 	padding: 0.65rem 0.75rem;
-	border-left: 3px solid var(--color-accent);
-	color: var(--color-accent-strong);
-	background: rgb(227 182 93 / 10%);
+	border-left: 3px solid var(--color-status-info);
+	color: var(--color-status-info);
+	background: var(--color-status-info-surface);
 	font-size: 0.85rem;
 }
 
@@ -1390,7 +1370,7 @@ textarea {
 }
 
 .optional-label {
-	color: #9eacc0;
+	color: var(--color-text-muted);
 	font-size: 0.8rem;
 	font-weight: 400;
 }
@@ -1407,13 +1387,13 @@ textarea {
 	display: grid;
 	gap: 0.75rem;
 	padding: 1rem;
-	border: 1px solid #33465f;
-	border-radius: 0.75rem;
-	background: #182231;
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius-md);
+	background: var(--color-surface-raised);
 }
 
 .movement-card-editing {
-	border-color: #52647b;
+	border-color: var(--color-accent);
 }
 
 .movement-card-header {
@@ -1425,13 +1405,13 @@ textarea {
 
 .movement-card-header strong {
 	display: block;
-	color: #f8fafc;
+	color: var(--color-text);
 }
 
 .movement-account {
 	display: block;
 	margin-top: 0.35rem;
-	color: #cbd5e1;
+	color: var(--color-text-muted);
 	font-size: 0.85rem;
 }
 
@@ -1440,15 +1420,15 @@ textarea {
 }
 
 .movement-kind-income {
-	color: #86efac;
-	border-color: #32744b;
-	background: rgb(34 197 94 / 16%);
+	color: var(--color-income);
+	border-color: var(--color-income-border);
+	background: var(--color-income-surface);
 }
 
 .movement-kind-expense {
-	color: #fca5a5;
-	border-color: #9a4d4d;
-	background: rgb(239 68 68 / 16%);
+	color: var(--color-expense);
+	border-color: var(--color-expense-border);
+	background: var(--color-expense-surface);
 }
 
 .movement-amount {
@@ -1458,31 +1438,31 @@ textarea {
 }
 
 .movement-income {
-	color: #86efac;
+	color: var(--color-income);
 }
 
 .movement-expense {
-	color: #fca5a5;
+	color: var(--color-expense);
 }
 
 .movement-details {
 	display: grid;
 	gap: 0.35rem;
 	padding-top: 0.7rem;
-	border-top: 1px solid #2b3a4f;
+	border-top: 1px solid var(--color-border);
 }
 
 .movement-date,
 .movement-category,
 .movement-channel {
-	color: #cbd5e1;
+	color: var(--color-text-muted);
 	font-size: 0.85rem;
 	font-weight: 700;
 }
 
 .movement-description {
 	margin: 0;
-	color: #a8b4c5;
+	color: var(--color-text-muted);
 	font-size: 0.9rem;
 	line-height: 1.45;
 	overflow-wrap: anywhere;
@@ -1509,7 +1489,7 @@ textarea {
 }
 
 .payment-channel-account {
-	color: #cbd5e1;
+	color: var(--color-text-muted);
 	font-size: 0.9rem;
 }
 
@@ -1525,13 +1505,13 @@ textarea {
 	display: grid;
 	gap: 0.75rem;
 	padding: 1rem;
-	border: 1px solid #33465f;
-	border-radius: 0.75rem;
-	background: #182231;
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius-md);
+	background: var(--color-surface-raised);
 }
 
 .transfer-card-editing {
-	border-color: #52647b;
+	border-color: var(--color-accent);
 }
 
 .transfer-card-header {
@@ -1552,7 +1532,7 @@ textarea {
 	flex-wrap: wrap;
 	align-items: center;
 	gap: 0.45rem;
-	color: #f8fafc;
+	color: var(--color-text);
 }
 
 .transfer-kind-badge {
@@ -1561,22 +1541,22 @@ textarea {
 	gap: 0.35rem;
 	width: fit-content;
 	padding: 0.25rem 0.55rem;
-	border: 1px solid #256b8c;
+	border: 1px solid var(--color-status-info-border);
 	border-radius: 999px;
-	color: #bae6fd;
-	background: rgb(14 116 144 / 22%);
+	color: var(--color-status-info);
+	background: var(--color-status-info-surface);
 	font-size: 0.8rem;
 	font-weight: 800;
 	line-height: 1.2;
 }
 
 .transfer-arrow {
-	color: #7dd3fc;
+	color: var(--color-status-info);
 }
 
 .transfer-amount {
 	flex-shrink: 0;
-	color: #bae6fd;
+	color: var(--color-text);
 	font-variant-numeric: tabular-nums;
 	font-weight: 800;
 	white-space: nowrap;
@@ -1586,18 +1566,18 @@ textarea {
 	display: grid;
 	gap: 0.35rem;
 	padding-top: 0.7rem;
-	border-top: 1px solid #2b3a4f;
+	border-top: 1px solid var(--color-border);
 }
 
 .transfer-date {
-	color: #cbd5e1;
+	color: var(--color-text-muted);
 	font-size: 0.85rem;
 	font-weight: 700;
 }
 
 .transfer-description {
 	margin: 0;
-	color: #a8b4c5;
+	color: var(--color-text-muted);
 	font-size: 0.9rem;
 	line-height: 1.45;
 	overflow-wrap: anywhere;
@@ -1721,14 +1701,17 @@ textarea {
 }
 
 .transaction-flow-page .transfer-kind-badge {
-	color: var(--color-accent-strong);
-	border-color: rgb(227 182 93 / 55%);
-	background: rgb(227 182 93 / 10%);
+	color: var(--color-text-muted);
+	border-color: var(--color-border);
+	background: var(--color-surface);
 }
 
-.transaction-flow-page .transfer-arrow,
+.transaction-flow-page .transfer-arrow {
+	color: var(--color-accent);
+}
+
 .transaction-flow-page .transfer-amount {
-	color: var(--color-accent-strong);
+	color: var(--color-text);
 }
 
 .transaction-flow-page .inline-error,
@@ -1753,9 +1736,9 @@ textarea {
 
 .report-panel {
 	padding: 1.5rem;
-	border: 1px solid #2b3a4f;
-	border-radius: 1rem;
-	background: rgb(20 27 38 / 94%);
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius-lg);
+	background: var(--color-surface);
 }
 
 .report-filters {
@@ -1788,12 +1771,12 @@ textarea {
 
 .report-effective-period {
 	margin: 0;
-	color: #cbd5e1;
+	color: var(--color-text-muted);
 	font-size: 0.9rem;
 }
 
 .report-effective-period strong {
-	color: #f8fafc;
+	color: var(--color-text);
 }
 
 .report-state {
@@ -1827,7 +1810,7 @@ textarea {
 
 .currency-report-heading h2 {
 	margin: 0;
-	color: #f8fafc;
+	color: var(--color-text);
 	font-size: 1.5rem;
 }
 
@@ -1866,7 +1849,7 @@ textarea {
 
 .report-panel .section-heading h3 {
 	margin: 0;
-	color: #f8fafc;
+	color: var(--color-text);
 	font-size: 1.1rem;
 }
 
@@ -2082,8 +2065,7 @@ textarea {
 }
 
 @media (max-width: 30rem) {
-	.auth-shell,
-	.app-shell {
+	.auth-shell {
 		padding: 1rem;
 	}
 

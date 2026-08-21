@@ -280,10 +280,10 @@
 				{/if}
 
 				<div class="account-actions" aria-label={`Acciones para ${account.name}`}>
-					<Button class="primary-button compact-button" type="submit" disabled={mutatingId !== null}>
+					<Button icon="save" class="primary-button compact-button" type="submit" disabled={mutatingId !== null}>
 						{mutatingId === account.id ? 'Guardando…' : 'Guardar cambios'}
 					</Button>
-					<Button variant="secondary" class="secondary-button compact-button" type="button" onclick={cancelEditing} disabled={mutatingId !== null}>
+					<Button icon="close" variant="secondary" class="secondary-button compact-button" type="button" onclick={cancelEditing} disabled={mutatingId !== null}>
 						Cancelar
 					</Button>
 				</div>
@@ -316,14 +316,14 @@
 			</div>
 
 			<div class="account-actions" aria-label={`Acciones para ${account.name}`}>
-				<Button variant="secondary" class="secondary-button compact-button" type="button" onclick={() => startEditing(account)} disabled={mutatingId !== null}>
+				<Button icon="edit" variant="secondary" class="secondary-button compact-button" type="button" onclick={() => startEditing(account)} disabled={mutatingId !== null}>
 					Editar
 				</Button>
-					<Button variant="secondary" class="secondary-button compact-button" type="button" onclick={() => void handleArchive(account)} disabled={mutatingId !== null || hasActiveSubscriptions(account)}>
+					<Button icon={account.is_archived ? 'refresh' : 'archive'} variant="secondary" class="secondary-button compact-button" type="button" onclick={() => void handleArchive(account)} disabled={mutatingId !== null || hasActiveSubscriptions(account)}>
 					{account.is_archived ? 'Reactivar' : 'Archivar'}
 				</Button>
-					{#if !hasFinancialHistory(account) && !hasPaymentChannels(account) && account.subscription_count === 0}
-					<Button variant="secondary" class="danger-button compact-button" type="button" onclick={() => openDeleteDialog(account)} disabled={mutatingId !== null}>
+				{#if !hasFinancialHistory(account) && !hasPaymentChannels(account) && account.subscription_count === 0}
+					<Button icon="trash" variant="secondary" class="danger-button compact-button" type="button" onclick={() => openDeleteDialog(account)} disabled={mutatingId !== null}>
 						Eliminar
 					</Button>
 				{/if}
@@ -350,7 +350,7 @@
 	<title>Cuentas | CashPT</title>
 </svelte:head>
 
-<main class="accounts-page" aria-labelledby="accounts-page-title">
+<main class="accounts-page accounts-management-page" aria-labelledby="accounts-page-title">
 	<header class="accounts-header">
 		<div class="accounts-header-copy">
 			<p class="eyebrow">Gestión operativa</p>
@@ -422,7 +422,7 @@
 				{/if}
 
 				<div class="form-actions">
-					<Button class="primary-button" type="submit" disabled={submitting}>
+					<Button icon="add" class="primary-button" type="submit" disabled={submitting}>
 						{submitting ? 'Creando cuenta…' : 'Crear cuenta'}
 					</Button>
 				</div>
@@ -440,7 +440,7 @@
 			{:else if loadError}
 				<div class="state-block">
 					<p class="error-message" role="alert">{loadError}</p>
-					<Button variant="secondary" class="secondary-button" type="button" onclick={() => void loadAccounts()}>Reintentar</Button>
+					<Button icon="refresh" variant="secondary" class="secondary-button" type="button" onclick={() => void loadAccounts()}>Reintentar</Button>
 				</div>
 			{:else}
 				<div class="account-groups">

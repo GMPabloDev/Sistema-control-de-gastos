@@ -292,7 +292,7 @@
 				{/if}
 
 				<div class="form-actions">
-					<Button class="primary-button" type="submit" disabled={submitting || mutatingId !== null || form.accountId === 0}>
+					<Button icon="add" class="primary-button" type="submit" disabled={submitting || mutatingId !== null || form.accountId === 0}>
 						{submitting ? 'Creando canal…' : 'Crear canal de pago'}
 					</Button>
 				</div>
@@ -310,7 +310,7 @@
 			{:else if loadError}
 				<div class="state-block">
 					<p class="error-message" role="alert">{loadError}</p>
-					<Button variant="secondary" class="secondary-button" type="button" onclick={() => void loadData()}>Reintentar</Button>
+					<Button icon="refresh" variant="secondary" class="secondary-button" type="button" onclick={() => void loadData()}>Reintentar</Button>
 				</div>
 			{:else}
 				<div class="account-groups">
@@ -401,10 +401,10 @@
 				{/if}
 
 				<div class="account-actions" aria-label={`Acciones para ${channel.name}`}>
-					<Button class="primary-button compact-button" type="submit" disabled={mutatingId !== null}>
+					<Button icon="save" class="primary-button compact-button" type="submit" disabled={mutatingId !== null}>
 						{mutatingId === channel.id ? 'Guardando…' : 'Guardar cambios'}
 					</Button>
-					<Button variant="secondary" class="secondary-button compact-button" type="button" onclick={cancelEditing} disabled={mutatingId !== null}>Cancelar</Button>
+					<Button icon="close" variant="secondary" class="secondary-button compact-button" type="button" onclick={cancelEditing} disabled={mutatingId !== null}>Cancelar</Button>
 				</div>
 			</form>
 		{:else}
@@ -435,12 +435,12 @@
 			{/if}
 
 			<div class="account-actions" aria-label={`Acciones para ${channel.name}`}>
-				<Button variant="secondary" class="secondary-button compact-button" type="button" onclick={() => startEditing(channel)} disabled={mutatingId !== null}>Editar</Button>
-				<Button variant="secondary" class="secondary-button compact-button" type="button" onclick={() => void handleArchive(channel)} disabled={mutatingId !== null || channel.active_subscription_count > 0}>
+				<Button icon="edit" variant="secondary" class="secondary-button compact-button" type="button" onclick={() => startEditing(channel)} disabled={mutatingId !== null}>Editar</Button>
+				<Button icon={channel.is_archived ? 'refresh' : 'archive'} variant="secondary" class="secondary-button compact-button" type="button" onclick={() => void handleArchive(channel)} disabled={mutatingId !== null || channel.active_subscription_count > 0}>
 					{channel.is_archived ? 'Reactivar' : 'Archivar'}
 				</Button>
 				{#if channel.movement_count === 0 && channel.subscription_count === 0}
-					<Button variant="secondary" class="danger-button compact-button" type="button" onclick={() => openDeleteDialog(channel)} disabled={mutatingId !== null}>Eliminar</Button>
+					<Button icon="trash" variant="secondary" class="danger-button compact-button" type="button" onclick={() => openDeleteDialog(channel)} disabled={mutatingId !== null}>Eliminar</Button>
 				{/if}
 			</div>
 
