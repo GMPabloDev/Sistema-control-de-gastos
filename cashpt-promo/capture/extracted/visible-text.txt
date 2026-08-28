@@ -1,0 +1,4 @@
+CashPT — control simple y total de tus finanzas personales.
+Gestión de cuentas en efectivo y bancarias (PEN / USD), registro de movimientos (ingresos y gastos) con categorías y canales de pago (Yape, Plin, tarjeta débito), transferencias entre cuentas, presupuestos mensuales con progreso, reportes financieros con comparación periodo anterior y tendencias, y suscripciones recurrentes.
+Diseño oscuro premium: canvas #100f0e, accent #e8a93e, tipografía IBM Plex Sans.
+Páginas: Dashboard, Cuentas, Movimientos, Transferencias, Presupuestos, Categorías, Canales de pago, Suscripciones, Reportes, Login.

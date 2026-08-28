@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="es" data-resolution="landscape">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=1920, height=1080">
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+      @font-face { font-family:"IBM Plex Sans"; src: local("IBM Plex Sans"); }
+      @font-face { font-family:"IBM Plex Mono"; src: local("IBM Plex Mono"); }
+      * { margin:0; padding:0; box-sizing:border-box; }
+      html, body { margin:0; width:1920px; height:1080px; overflow:hidden; background:#100F0E; }
+      body { font-family:"IBM Plex Sans", system-ui, sans-serif; }
+      .mono { font-family:"IBM Plex Mono", monospace; }
+      :root {
+        --ink: #100F0E; --ink-alt:#1A1918; --orange:#E8A93E; --orange-strong:#F3BE5E;
+        --cream:#F5EFE6; --cream-muted:#B8ADA1; --border:#282726;
+        --surface:#181614; --surface-raised:#211E1B; --border-soft:#403A35;
+        --income:#58C995; --expense:#F07A6A; --info:#76C7D3;
+      }
+      #root { position:relative; width:1920px; height:1080px; overflow:hidden; background:var(--ink); container-type:size; }
+      /* allow intentional overlap for massive display type per broadside system */
+      [data-layout-allow-overlap] { /* marker for lint */ }
+      .clip { position:absolute; inset:0; width:1920px; height:1080px; overflow:hidden; display:flex; flex-direction:column; }
+      .inner { flex:1; display:flex; flex-direction:column; width:100%; height:100%; }
+      .kicker { font-family:"IBM Plex Mono", monospace; font-size:13px; letter-spacing:0.14em; text-transform:uppercase; font-weight:500; }
+      .display { font-family:"IBM Plex Sans", sans-serif; font-weight:700; line-height:0.88; letter-spacing:-0.04em; text-transform:lowercase; }
+      .h2 { font-family:"IBM Plex Sans", sans-serif; font-weight:700; line-height:1.05; letter-spacing:-0.02em; text-transform:lowercase; }
+      .lead { font-family:"IBM Plex Sans", sans-serif; font-weight:400; line-height:1.5; }
+      .rule { width:36px; height:2px; background:var(--orange); }
+      .mock-shell { background:var(--surface-raised); border:1px solid var(--border-soft); border-radius:16px; overflow:hidden; box-shadow:0 24px 64px rgba(0,0,0,0.45); }
+      .mock-header { display:flex; align-items:center; gap:12px; padding:14px 18px; border-bottom:1px solid var(--border-soft); background:var(--surface); }
+      .dot { width:12px; height:12px; border-radius:999px; }
+      .pill { display:inline-flex; align-items:center; padding:6px 14px; border-radius:999px; font-family:"IBM Plex Mono",monospace; font-size:12px; letter-spacing:0.08em; text-transform:uppercase; font-weight:600; border:1px solid var(--border-soft); }
+      .progress-track { height:10px; border-radius:999px; background:#2a2623; overflow:hidden; }
+      .progress-fill { height:100%; border-radius:999px; background:var(--orange); }
+    </style>
+    <script>
+      window.__tailwindReady=new Promise(function(resolve){
+        var loaded=document.readyState==="complete"; var resolved=false; var observer;
+        function readTailwindCss(){var styles=document.querySelectorAll("style");for(var i=styles.length-1;i>=0;i--){var text=styles[i].textContent||"";if(text.indexOf("tailwindcss v")!==-1)return text;}return "";}
+        function finish(){if(resolved||!loaded||!readTailwindCss())return;resolved=true;if(observer)observer.disconnect();resolve(true);}
+        observer=new MutationObserver(finish);
+        observer.observe(document.documentElement,{childList:true,subtree:true,characterData:true});
+        if(loaded){finish();}else{window.addEventListener("load",function(){loaded=true;finish();},{once:true});}
+      });
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.2.4/dist/index.global.js" integrity="sha384-v5YF9xS+gLRWdvrQ0u/WRbCkjSIH0NjHIPe8tBL1ZRrmI7PiSH6LLdzs0aAIMCuh" crossorigin="anonymous"></script>
+  </head>
+  <body>
+    <div data-hf-id="hf-wwvb" id="root" data-composition-id="main" data-start="0" data-duration="23" data-width="1920" data-height="1080">
+      <audio data-hf-id="hf-4qpy" id="bgm" data-start="0" data-duration="23" src="assets/23sonido.mp3" preload="auto"></audio>
+
+      <!-- FRAME 1 — Hook 0-2.5 -->
+      <div data-hf-id="hf-zjju" id="f01" class="clip" data-start="0" data-duration="2.5">
+        <div data-hf-id="hf-2twz" id="f01-inner" class="inner" style="background:var(--ink); color:var(--cream); padding:52px 72px; justify-content:space-between;">
+          <div data-hf-id="hf-yr5e" style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid var(--border); border-bottom:1px solid var(--border); padding:14px 0;">
+            <span data-hf-id="hf-dcbq" class="kicker" style="color:var(--orange);">cashpt / 01 — hook</span>
+            <span data-hf-id="hf-xstv" class="mono" style="font-size:12px; color:var(--cream-muted); letter-spacing:0.12em;">23s · 16:9 · linkedin</span>
+          </div>
+          <div data-hf-id="hf-xckd" style="flex:1; display:flex; flex-direction:column; justify-content:center; gap:28px; padding:40px 0;">
+            <div data-hf-id="hf-itad" style="display:flex; align-items:center; gap:16px;"><div data-hf-id="hf-a46i" class="rule"></div><span data-hf-id="hf-pqhf" class="kicker" style="color:var(--orange);">el problema</span></div>
+            <div data-hf-id="hf-e870" class="display" data-layout-allow-overlap="" style="font-size:168px; color:var(--cream);">¿finanzas<br data-hf-id="hf-x5px"><span data-hf-id="hf-jsut" style="color:var(--orange);">dispersas?</span></div>
+            <p data-hf-id="hf-6v86" class="lead" style="font-size:26px; color:var(--cream-muted); max-width:860px;">cuentas, gastos e ingresos — sin un lugar claro. el control se pierde.</p>
+          </div>
+          <div data-hf-id="hf-192l" style="height:1px; background:var(--border);"></div>
+        </div>
+      </div>
+
+      <!-- FRAME 2 — Product 2.5-5.0 -->
+      <div data-hf-id="hf-t9lm" id="f02" class="clip" data-start="2.5" data-duration="2.5">
+        <div data-hf-id="hf-08mq" id="f02-inner" class="inner" style="background:var(--orange); color:var(--ink); padding:52px 72px; justify-content:space-between;">
+          <div data-hf-id="hf-mewz" style="display:flex; justify-content:space-between; align-items:center;">
+            <span data-hf-id="hf-9ogh" class="kicker" style="color:#100F0E;">personal finance · svelte 5 + supabase</span>
+            <span data-hf-id="hf-545w" class="mono" style="font-size:12px; color:#100F0E;">cashpt promo</span>
+          </div>
+          <div data-hf-id="hf-7vtl" style="flex:1; display:flex; flex-direction:column; justify-content:center; gap:22px;">
+            <div data-hf-id="hf-2dy5" style="display:flex; gap:16px; align-items:center;"><div data-hf-id="hf-0k7d" class="rule" style="background:var(--ink);"></div><span data-hf-id="hf-gxpp" class="kicker" style="color:#100F0E;">presenta</span></div>
+            <div data-hf-id="hf-4jnf" class="display" data-layout-allow-overlap="" style="font-size:196px; color:var(--ink);">cashpt</div>
+            <div data-hf-id="hf-cg46" class="h2" style="font-size:56px; color:var(--ink); max-width:980px;">control simple y total — <span data-hf-id="hf-nygr" style="text-decoration:underline; text-decoration-thickness:6px; text-underline-offset:10px;">sin complejidad</span></div>
+            <p data-hf-id="hf-x8c9" class="lead" style="font-size:22px; color:rgba(16,15,14,0.72); max-width:780px;">una sola app para todo tu dinero. minimal, rápida, tuya.</p>
+          </div>
+          <div data-hf-id="hf-ki1j" style="height:1px; background:rgba(16,15,14,0.18);"></div>
+        </div>
+      </div>
+
+      <!-- FRAME 3 — Crear cuenta 5.0-9.0 -->
+      <div data-hf-id="hf-l59a" id="f03" class="clip" data-start="5" data-duration="4" style="opacity:0;">
+        <div data-hf-id="hf-u3e8" id="f03-inner" class="inner" style="background:var(--ink); color:var(--cream); padding:42px 56px;">
+          <div data-hf-id="hf-l0q1" style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid var(--border); border-bottom:1px solid var(--border); padding:12px 0; margin-bottom:28px;">
+            <span data-hf-id="hf-924c" class="kicker" style="color:var(--orange);">01 — cuentas</span>
+            <span data-hf-id="hf-ib55" class="mono" style="font-size:12px; color:var(--cream-muted);">efectivo · banco · pen · usd</span>
+          </div>
+          <div data-hf-id="hf-ex3t" style="display:grid; grid-template-columns:620px 1fr; gap:48px; align-items:center; flex:1;">
+            <div data-hf-id="hf-ef3a" style="display:flex; flex-direction:column; gap:22px;">
+              <div data-hf-id="hf-86ip" class="kicker" style="color:var(--orange);">demo — paso a paso</div>
+              <div data-hf-id="hf-nu5m" class="h2" style="font-size:64px; color:var(--cream);">crea<br data-hf-id="hf-rsrt"><span data-hf-id="hf-4qkx" style="color:var(--orange);">cuentas</span><br data-hf-id="hf-szow">en segundos</div>
+              <div data-hf-id="hf-tuuy" style="display:flex; flex-direction:column; gap:14px; margin-top:8px;">
+                <div data-hf-id="hf-4l22" id="f03-b1" style="display:flex; gap:12px; align-items:center;"><span data-hf-id="hf-4ii6" style="width:28px; height:28px; border-radius:999px; background:var(--orange); color:var(--ink); display:grid; place-items:center; font-family:'IBM Plex Mono'; font-size:13px; font-weight:700;">/</span><span data-hf-id="hf-sn2q" class="lead" style="font-size:18px; color:var(--cream);">efectivo <span data-hf-id="hf-p52r" style="color:var(--cream-muted);">o</span> banco</span></div>
+                <div data-hf-id="hf-m0ld" id="f03-b2" style="display:flex; gap:12px; align-items:center;"><span data-hf-id="hf-13ua" style="width:28px; height:28px; border-radius:999px; background:var(--orange); color:var(--ink); display:grid; place-items:center; font-family:'IBM Plex Mono'; font-size:13px; font-weight:700;">/</span><span data-hf-id="hf-a0st" class="lead" style="font-size:18px; color:var(--cream);">pen <span data-hf-id="hf-78xn" style="color:var(--cream-muted);">·</span> usd</span></div>
+                <div data-hf-id="hf-igmw" id="f03-b3" style="display:flex; gap:12px; align-items:center;"><span data-hf-id="hf-1i5b" style="width:28px; height:28px; border-radius:999px; background:var(--orange); color:var(--ink); display:grid; place-items:center; font-family:'IBM Plex Mono'; font-size:13px; font-weight:700;">/</span><span data-hf-id="hf-4pfx" class="lead" style="font-size:18px; color:var(--cream);">saldo inicial + guardar</span></div>
+              </div>
+              <div data-hf-id="hf-8hty" style="display:flex; gap:10px; margin-top:8px;">
+                <span data-hf-id="hf-7via" class="pill" style="background:var(--orange); color:var(--ink); border-color:var(--orange);">bcp · ahorros</span>
+                <span data-hf-id="hf-9prk" class="pill" style="color:var(--cream-muted);">efectivo s/. 340</span>
+              </div>
+            </div>
+            <div data-hf-id="hf-evrd" class="mock-shell" id="f03-mock">
+              <div data-hf-id="hf-679g" class="mock-header">
+                <div data-hf-id="hf-eqtg" style="display:flex; gap:8px;"><div data-hf-id="hf-0pch" class="dot" style="background:#ff5f56;"></div><div data-hf-id="hf-vmtm" class="dot" style="background:#ffbd2e;"></div><div data-hf-id="hf-9imb" class="dot" style="background:#27c93f;"></div></div>
+                <span data-hf-id="hf-tcxt" class="mono" style="font-size:12px; color:var(--cream-muted); margin-left:12px;">cashpt — nueva cuenta</span>
+                <span data-hf-id="hf-zbki" class="pill" style="margin-left:auto; background:var(--orange); color:var(--ink); border-color:var(--orange); font-size:11px;">guardar</span>
+              </div>
+              <div data-hf-id="hf-pejo" style="padding:26px 28px; display:flex; flex-direction:column; gap:18px; background:var(--surface-raised);">
+                <div data-hf-id="hf-yeow"><div data-hf-id="hf-epqb" class="mono" style="font-size:11px; color:var(--cream-muted); letter-spacing:0.12em; margin-bottom:8px;">NOMBRE</div>
+                  <div data-hf-id="hf-duyt" style="background:var(--surface); border:1px solid var(--orange); border-radius:10px; padding:14px 16px; display:flex; align-items:center; justify-content:space-between;">
+                    <span data-hf-id="hf-w42i" style="font-size:18px; font-weight:600; color:var(--cream);">BCP · Ahorros</span><span data-hf-id="hf-wmrj" id="f03-cursor" style="width:2px; height:22px; background:var(--orange); display:inline-block; margin-left:8px;"></span>
+                  </div>
+                </div>
+                <div data-hf-id="hf-lzuk" style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+                  <div data-hf-id="hf-y7yw"><div data-hf-id="hf-e8vk" class="mono" style="font-size:11px; color:var(--cream-muted); margin-bottom:8px;">TIPO</div>
+                    <div data-hf-id="hf-yjy4" style="display:flex; gap:8px;"><span data-hf-id="hf-y5wu" class="pill" style="background:var(--ink); color:var(--cream); border-color:var(--border-soft);">efectivo</span><span data-hf-id="hf-tlf1" class="pill" style="background:var(--orange); color:var(--ink); border-color:var(--orange);">banco</span></div>
+                  </div>
+                  <div data-hf-id="hf-x11t"><div data-hf-id="hf-8sjw" class="mono" style="font-size:11px; color:var(--cream-muted); margin-bottom:8px;">MONEDA</div>
+                    <div data-hf-id="hf-xd11" style="display:flex; gap:8px;"><span data-hf-id="hf-qs5l" class="pill" style="background:var(--orange); color:var(--ink); border-color:var(--orange);">PEN</span><span data-hf-id="hf-nyj9" class="pill" style="background:var(--ink); color:var(--cream);">USD</span></div>
+                  </div>
+                </div>
+                <div data-hf-id="hf-xfcu"><div data-hf-id="hf-s9mk" class="mono" style="font-size:11px; color:var(--cream-muted); margin-bottom:8px;">SALDO INICIAL</div>
+                  <div data-hf-id="hf-lk50" style="background:var(--surface); border:1px solid var(--border-soft); border-radius:10px; padding:14px 16px; display:flex; justify-content:space-between; align-items:center;">
+                    <span data-hf-id="hf-fofj" style="font-size:18px; font-weight:700; color:var(--cream);">S/. 1,250.00</span><span data-hf-id="hf-0hld" class="mono" style="font-size:11px; color:var(--cream-muted);">PEN</span>
+                  </div>
+                </div>
+                <div data-hf-id="hf-z980" style="display:flex; gap:10px; margin-top:6px;">
+                  <span data-hf-id="hf-9du7" class="pill" style="background:var(--orange); color:var(--ink); border-color:var(--orange); flex:1; justify-content:center; padding:12px;">crear cuenta</span>
+                  <span data-hf-id="hf-529z" class="pill" style="color:var(--cream-muted); padding:12px 18px;">cancelar</span>
+                </div>
+              </div>
+              <div data-hf-id="hf-v819" style="padding:14px 18px; background:var(--surface); border-top:1px solid var(--border-soft); display:flex; gap:10px; align-items:center;">
+                <span data-hf-id="hf-vbdg" style="width:32px; height:32px; border-radius:8px; background:var(--orange); display:grid; place-items:center; color:var(--ink); font-weight:700;">₿</span>
+                <div data-hf-id="hf-4qfq" style="flex:1;"><div data-hf-id="hf-ihq4" style="font-size:14px; font-weight:700; color:var(--cream);">BCP · Ahorros <span data-hf-id="hf-9yqe" class="pill" style="font-size:10px; padding:3px 8px; margin-left:8px; background:rgba(118,199,211,0.12); color:var(--info); border-color:rgba(118,199,211,0.3);">banco</span></div><div data-hf-id="hf-htzt" class="mono" style="font-size:11px; color:var(--cream-muted);">creada hace segundos · 0 movimientos</div></div>
+                <span data-hf-id="hf-y15v" style="font-size:18px; font-weight:700; color:var(--cream);">S/. 1,250</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FRAME 4 — Movimiento 9.0-13.5 -->
+      <div data-hf-id="hf-r0cu" id="f04" class="clip" data-start="9" data-duration="4.5" style="opacity:0;">
+        <div data-hf-id="hf-33tn" id="f04-inner" class="inner" style="background:var(--ink); color:var(--cream); padding:42px 56px;">
+          <div data-hf-id="hf-eqp1" style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid var(--border); border-bottom:1px solid var(--border); padding:12px 0; margin-bottom:24px;">
+            <span data-hf-id="hf-hsq6" class="kicker" style="color:var(--orange);">02 — movimientos</span>
+            <span data-hf-id="hf-y6ip" class="mono" style="font-size:12px; color:var(--cream-muted);">ingreso · gasto · yape · plin · tarjeta</span>
+          </div>
+          <div data-hf-id="hf-zkaz" style="display:grid; grid-template-columns:1fr 640px; gap:40px; align-items:center; flex:1;">
+            <div data-hf-id="hf-01os" class="mock-shell" id="f04-mock">
+              <div data-hf-id="hf-2mpo" class="mock-header"><span data-hf-id="hf-att7" class="mono" style="font-size:12px; color:var(--cream-muted);">registrar movimiento</span><span data-hf-id="hf-guxi" class="pill" style="margin-left:auto; background:var(--orange); color:var(--ink); border-color:var(--orange); font-size:11px;">guardar</span></div>
+              <div data-hf-id="hf-x4pm" style="padding:22px; display:flex; flex-direction:column; gap:14px; background:var(--surface-raised);">
+                <div data-hf-id="hf-9m80" style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                  <div data-hf-id="hf-3drt" id="f04-type-expense" style="padding:14px; border-radius:12px; border:1px solid var(--expense); background:var(--surface); display:flex; align-items:center; gap:10px;">
+                    <span data-hf-id="hf-gvp2" style="width:28px; height:28px; border-radius:999px; background:var(--expense); display:grid; place-items:center; color:white; font-size:14px;">−</span><span data-hf-id="hf-0pxg" style="font-weight:700; color:var(--cream);">Gasto</span><span data-hf-id="hf-0bn9" style="margin-left:auto; width:10px; height:10px; border-radius:999px; background:var(--expense);"></span>
+                  </div>
+                  <div data-hf-id="hf-3dqa" style="padding:14px; border-radius:12px; border:1px solid var(--border-soft); background:var(--surface); display:flex; align-items:center; gap:10px; opacity:1;">
+                    <span data-hf-id="hf-qwv6" style="width:28px; height:28px; border-radius:999px; background:var(--income); display:grid; place-items:center; color:white; font-size:14px;">+</span><span data-hf-id="hf-l63g" style="font-weight:600; color:var(--cream-muted);">Ingreso</span>
+                  </div>
+                </div>
+                <div data-hf-id="hf-jdfc" style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                  <div data-hf-id="hf-w8fr"><div data-hf-id="hf-ew6v" class="mono" style="font-size:11px; color:var(--cream-muted); margin-bottom:6px;">CATEGORÍA</div><div data-hf-id="hf-az6p" style="padding:12px 14px; border-radius:10px; background:var(--surface); border:1px solid var(--border-soft); display:flex; align-items:center; gap:8px;"><span data-hf-id="hf-ki4n" style="width:10px; height:10px; border-radius:999px; background:var(--expense);"></span><span data-hf-id="hf-as7o" style="font-size:14px; font-weight:600; color:var(--cream);">Alimentos</span></div></div>
+                  <div data-hf-id="hf-wmqs"><div data-hf-id="hf-elnr" class="mono" style="font-size:11px; color:var(--cream-muted); margin-bottom:6px;">CANAL</div><div data-hf-id="hf-2elc" style="padding:12px 14px; border-radius:10px; background:var(--surface); border:1px solid var(--orange); display:flex; align-items:center; gap:8px;"><span data-hf-id="hf-1u52" style="font-size:13px;">💳</span><span data-hf-id="hf-u0tj" style="font-size:14px; font-weight:600; color:var(--cream);">Yape</span></div></div>
+                </div>
+                <div data-hf-id="hf-vftp"><div data-hf-id="hf-8z73" class="mono" style="font-size:11px; color:var(--cream-muted); margin-bottom:6px;">MONTO</div><div data-hf-id="hf-ddoc" style="padding:14px 16px; border-radius:12px; background:var(--surface); border:1px solid var(--border-soft); display:flex; justify-content:space-between; align-items:center;"><span data-hf-id="hf-iq9c" style="font-size:22px; font-weight:800; color:var(--cream);">S/. 250.00</span><span data-hf-id="hf-nfbu" class="mono" style="font-size:11px; color:var(--expense);">gasto</span></div></div>
+                <div data-hf-id="hf-c2x7" style="display:flex; gap:8px; flex-wrap:wrap;"><span data-hf-id="hf-4mdc" class="pill" style="background:var(--surface-raised); color:var(--cream);">hoy</span><span data-hf-id="hf-fstd" class="pill" style="background:var(--surface-raised); color:var(--cream);">supermercado wong</span></div>
+              </div>
+            </div>
+            <div data-hf-id="hf-hrx0" style="display:flex; flex-direction:column; gap:20px;">
+              <div data-hf-id="hf-ctkb" class="h2" style="font-size:58px; color:var(--cream);">registra<br data-hf-id="hf-sldv"><span data-hf-id="hf-7rpb" style="color:var(--orange);">cada</span><br data-hf-id="hf-qluq">movimiento</div>
+              <div data-hf-id="hf-nxkp" style="display:flex; flex-direction:column; gap:12px;">
+                <div data-hf-id="hf-6i3j" id="f04-step1" style="display:flex; gap:12px; align-items:center;"><span data-hf-id="hf-1wgc" style="width:28px; height:28px; border-radius:999px; background:var(--orange); color:var(--ink); display:grid; place-items:center; font-family:'IBM Plex Mono'; font-size:13px; font-weight:700;">/</span><span data-hf-id="hf-yb9i" class="lead" style="font-size:17px; color:var(--cream);">categoría + canal de pago</span></div>
+                <div data-hf-id="hf-z998" id="f04-step2" style="display:flex; gap:12px; align-items:center;"><span data-hf-id="hf-2ard" style="width:28px; height:28px; border-radius:999px; background:var(--orange); color:var(--ink); display:grid; place-items:center; font-family:'IBM Plex Mono'; font-size:13px; font-weight:700;">/</span><span data-hf-id="hf-vsnu" class="lead" style="font-size:17px; color:var(--cream);">ingreso o gasto al instante</span></div>
+                <div data-hf-id="hf-24j9" id="f04-step3" style="display:flex; gap:12px; align-items:center;"><span data-hf-id="hf-2p2e" style="width:28px; height:28px; border-radius:999px; background:var(--orange); color:var(--ink); display:grid; place-items:center; font-family:'IBM Plex Mono'; font-size:13px; font-weight:700;">/</span><span data-hf-id="hf-olk0" class="lead" style="font-size:17px; color:var(--cream);">historial con filtros por cuenta</span></div>
+              </div>
+              <div data-hf-id="hf-6st6" id="f04-list" style="background:var(--surface); border:1px solid var(--border-soft); border-radius:14px; padding:14px; display:flex; flex-direction:column; gap:10px;">
+                <div data-hf-id="hf-32mn" style="display:flex; justify-content:space-between; align-items:center; padding:10px 12px; border-radius:10px; background:var(--surface-raised); border:1px solid var(--border-soft);">
+                  <div data-hf-id="hf-vu4q"><div data-hf-id="hf-qgg3" style="font-size:14px; font-weight:700; color:var(--cream);">Almuerzo · Wong <span data-hf-id="hf-xsk6" style="font-size:11px; padding:3px 7px; border-radius:999px; background:rgba(240,122,106,0.12); color:var(--expense); border:1px solid rgba(240,122,106,0.3); margin-left:6px;">gasto</span></div><div data-hf-id="hf-bo2j" class="mono" style="font-size:11px; color:var(--cream-muted);">BCP · Yape · hoy</div></div><span data-hf-id="hf-l9mj" style="font-weight:800; color:var(--expense);">- S/. 42.50</span>
+                </div>
+                <div data-hf-id="hf-28mn" style="display:flex; justify-content:space-between; align-items:center; padding:10px 12px; border-radius:10px; background:var(--surface-raised); border:1px solid var(--border-soft);">
+                  <div data-hf-id="hf-1043"><div data-hf-id="hf-kujc" style="font-size:14px; font-weight:700; color:var(--cream);">Sueldo octubre <span data-hf-id="hf-me9u" style="font-size:11px; padding:3px 7px; border-radius:999px; background:rgba(88,201,149,0.12); color:var(--income); border:1px solid rgba(88,201,149,0.3); margin-left:6px;">ingreso</span></div><div data-hf-id="hf-663y" class="mono" style="font-size:11px; color:var(--cream-muted);">Efectivo · 01 oct</div></div><span data-hf-id="hf-deaq" style="font-weight:800; color:var(--income);">+ S/. 3,200</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FRAME 5 — Transfer + Presupuesto 13.5-17.0 -->
+      <div data-hf-id="hf-jei2" id="f05" class="clip" data-start="13.5" data-duration="3.5" style="opacity:0;">
+        <div data-hf-id="hf-t7f2" id="f05-inner" class="inner" style="background:var(--ink); color:var(--cream); padding:42px 56px;">
+          <div data-hf-id="hf-39tz" style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid var(--border); border-bottom:1px solid var(--border); padding:12px 0; margin-bottom:22px;">
+            <span data-hf-id="hf-e5xl" class="kicker" style="color:var(--orange);">03 — flujo de dinero</span>
+            <span data-hf-id="hf-5h8e" class="mono" style="font-size:12px; color:var(--cream-muted);">transferencias · presupuestos</span>
+          </div>
+          <div data-hf-id="hf-9zgm" style="display:grid; grid-template-columns:1fr 1fr; gap:22px; flex:1;">
+            <div data-hf-id="hf-x8bw" class="mock-shell" style="display:flex; flex-direction:column; background:var(--surface-raised);">
+              <div data-hf-id="hf-bll4" style="padding:16px 20px; border-bottom:1px solid var(--border-soft); display:flex; align-items:center; gap:10px;">
+                <span data-hf-id="hf-hmip" class="kicker" style="color:var(--orange);">transferencia</span><span data-hf-id="hf-z1il" class="mono" style="margin-left:auto; font-size:11px; color:var(--cream-muted);">hoy · 14:32</span>
+              </div>
+              <div data-hf-id="hf-xbau" style="padding:22px; flex:1; display:flex; flex-direction:column; gap:18px;">
+                <div data-hf-id="hf-ib6t" style="display:grid; grid-template-columns:1fr auto 1fr; gap:14px; align-items:center;">
+                  <div data-hf-id="hf-f2m0" style="background:var(--surface); border:1px solid var(--border-soft); border-radius:14px; padding:16px; text-align:center;">
+                    <div data-hf-id="hf-ntl9" class="mono" style="font-size:11px; color:var(--cream-muted);">ORIGEN</div><div data-hf-id="hf-z007" style="font-size:16px; font-weight:700; color:var(--cream); margin-top:6px;">BCP · Ahorros</div><div data-hf-id="hf-a8gm" class="mono" style="font-size:12px; color:var(--cream-muted);">S/. 1,250</div>
+                  </div>
+                  <div data-hf-id="hf-2vgh" style="width:48px; height:48px; border-radius:999px; background:var(--orange); display:grid; place-items:center; color:var(--ink); font-size:20px;">→</div>
+                  <div data-hf-id="hf-e8k0" style="background:var(--surface); border:1px solid var(--border-soft); border-radius:14px; padding:16px; text-align:center;">
+                    <div data-hf-id="hf-e0yt" class="mono" style="font-size:11px; color:var(--cream-muted);">DESTINO</div><div data-hf-id="hf-lkqy" style="font-size:16px; font-weight:700; color:var(--cream); margin-top:6px;">Efectivo</div><div data-hf-id="hf-pxor" class="mono" style="font-size:12px; color:var(--cream-muted);">S/. 340</div>
+                  </div>
+                </div>
+                <div data-hf-id="hf-rzjy" style="background:var(--surface); border:1px solid var(--border-soft); border-radius:12px; padding:14px 16px; display:flex; justify-content:space-between; align-items:center;">
+                  <span data-hf-id="hf-4k3j" style="font-size:13px; color:var(--cream-muted);">monto</span><span data-hf-id="hf-999w" style="font-size:20px; font-weight:800; color:var(--cream);">S/. 300.00</span>
+                </div>
+                <div data-hf-id="hf-eahr" class="mono" style="font-size:11px; color:var(--cream-muted); text-align:center;">movimiento espejo registrado en ambas cuentas</div>
+              </div>
+            </div>
+            <div data-hf-id="hf-6mat" class="mock-shell" style="background:var(--orange); color:var(--ink); border-color:var(--orange); display:flex; flex-direction:column;">
+              <div data-hf-id="hf-msf8" style="padding:16px 20px; border-bottom:1px solid rgba(16,15,14,0.15); display:flex; align-items:center; gap:10px;">
+                <span data-hf-id="hf-5tmf" class="kicker" style="color:#100F0E;">presupuesto · octubre</span><span data-hf-id="hf-1ngc" class="mono" style="margin-left:auto; font-size:11px; color:#100F0E;">PEN</span>
+              </div>
+              <div data-hf-id="hf-k0ps" style="padding:22px; flex:1; display:flex; flex-direction:column; gap:16px;">
+                <div data-hf-id="hf-rnd1" style="display:flex; justify-content:space-between; align-items:baseline;">
+                  <span data-hf-id="hf-8asv" style="font-size:18px; font-weight:700; color:var(--ink);">Alimentos</span><span data-hf-id="hf-khbn" class="mono" style="font-size:11px; color:#100F0E;">S/. 680 / 1,000</span>
+                </div>
+                <div data-hf-id="hf-8v2b" class="progress-track" style="background:#100F0E;"><div data-hf-id="hf-c2jt" id="f05-bar" class="progress-fill" style="width:68%; background:var(--ink);"></div></div>
+                <div data-hf-id="hf-wvwj" style="display:flex; justify-content:space-between; align-items:center;">
+                  <span data-hf-id="hf-obve" style="font-size:42px; font-weight:800; color:var(--ink); letter-spacing:-0.04em;">68%</span><span data-hf-id="hf-b6k8" class="pill" style="background:var(--ink); color:var(--cream); border-color:var(--ink);">en progreso</span>
+                </div>
+                <div data-hf-id="hf-pff2" style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin-top:6px;">
+                  <div data-hf-id="hf-05ue" style="background:rgba(16,15,14,0.08); border-radius:10px; padding:12px; text-align:center;"><div data-hf-id="hf-2bgi" class="mono" style="font-size:11px; color:#100F0E;">usado</div><div data-hf-id="hf-37mb" style="font-size:15px; font-weight:700; color:var(--ink);">S/. 680</div></div>
+                  <div data-hf-id="hf-mwze" style="background:rgba(16,15,14,0.08); border-radius:10px; padding:12px; text-align:center;"><div data-hf-id="hf-jknp" class="mono" style="font-size:11px; color:#100F0E;">resta</div><div data-hf-id="hf-3hr2" style="font-size:15px; font-weight:700; color:var(--ink);">S/. 320</div></div>
+                  <div data-hf-id="hf-lae7" style="background:var(--ink); border-radius:10px; padding:12px; text-align:center;"><div data-hf-id="hf-0dq9" class="mono" style="font-size:11px; color:var(--orange);">estado</div><div data-hf-id="hf-mvi7" style="font-size:13px; font-weight:700; color:var(--orange);">ok</div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div data-hf-id="hf-uqvy" style="margin-top:18px; display:flex; gap:24px; justify-content:center;">
+            <span data-hf-id="hf-au70" class="lead" style="font-size:15px; color:var(--cream); display:flex; gap:10px; align-items:center;"><span data-hf-id="hf-cvke" style="width:20px; height:20px; border-radius:999px; background:var(--orange); display:grid; place-items:center; color:var(--ink); font-family:'IBM Plex Mono'; font-size:11px;">/</span> mueve sin fricción</span>
+            <span data-hf-id="hf-q3b7" class="lead" style="font-size:15px; color:var(--cream); display:flex; gap:10px; align-items:center;"><span data-hf-id="hf-z5xu" style="width:20px; height:20px; border-radius:999px; background:var(--orange); display:grid; place-items:center; color:var(--ink); font-family:'IBM Plex Mono'; font-size:11px;">/</span> gasta con límite</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- FRAME 6 — Reportes 17.0-20.5 -->
+      <div data-hf-id="hf-duhk" id="f06" class="clip" data-start="17" data-duration="3.5" style="opacity:0;">
+        <div data-hf-id="hf-b5zt" id="f06-inner" class="inner" style="background:var(--ink); color:var(--cream); padding:38px 48px;">
+          <div data-hf-id="hf-x9wa" style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid var(--border); border-bottom:1px solid var(--border); padding:12px 0; margin-bottom:18px;">
+            <span data-hf-id="hf-i9ty" class="kicker" style="color:var(--orange);">04 — reportes &amp; dashboard</span>
+            <span data-hf-id="hf-93ga" class="mono" style="font-size:12px; color:var(--cream-muted);">periodo · tendencia · categorías</span>
+          </div>
+          <div data-hf-id="hf-xtpa" style="display:grid; grid-template-columns:1fr 1.15fr; gap:20px; flex:1;">
+            <div data-hf-id="hf-ensd" style="display:flex; flex-direction:column; gap:16px;">
+              <div data-hf-id="hf-bhxr" style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px;">
+                <div data-hf-id="hf-vvo7" style="background:var(--surface-raised); border-top:3px solid var(--income); border-left:1px solid var(--border-soft); border-right:1px solid var(--border-soft); border-bottom:1px solid var(--border-soft); border-radius:14px; padding:16px;"><div data-hf-id="hf-qn9b" class="mono" style="font-size:11px; color:var(--cream-muted);">INGRESOS</div><div data-hf-id="hf-rpln" id="f06-n1" style="font-size:28px; font-weight:800; color:var(--income); margin-top:6px;">S/. 4,210</div><div data-hf-id="hf-04dy" class="mono" style="font-size:11px; color:var(--income);">▲ +12% vs sep</div></div>
+                <div data-hf-id="hf-q4hv" style="background:var(--surface-raised); border:1px solid var(--border-soft); border-top:3px solid var(--expense); border-radius:14px; padding:16px;"><div data-hf-id="hf-36s6" class="mono" style="font-size:11px; color:var(--cream-muted);">GASTOS</div><div data-hf-id="hf-ya19" id="f06-n2" style="font-size:28px; font-weight:800; color:var(--expense); margin-top:6px;">S/. 2,845</div><div data-hf-id="hf-rssc" class="mono" style="font-size:11px; color:var(--expense);">▼ -4% vs sep</div></div>
+                <div data-hf-id="hf-c6z8" style="background:var(--orange); border-radius:14px; padding:16px;"><div data-hf-id="hf-bgpg" class="mono" style="font-size:11px; color:#100F0E;">NETO</div><div data-hf-id="hf-xf4i" id="f06-n3" style="font-size:28px; font-weight:800; color:var(--ink); margin-top:6px;">S/. 1,365</div><div data-hf-id="hf-axd1" class="mono" style="font-size:11px; color:rgba(16,15,14,0.7);">+32% vs sep</div></div>
+              </div>
+              <div data-hf-id="hf-dm6y" class="mock-shell" style="padding:16px;">
+                <div data-hf-id="hf-i6ol" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;"><span data-hf-id="hf-95fj" class="mono" style="font-size:11px; color:var(--cream-muted);">TOP CATEGORÍAS · GASTOS</span><span data-hf-id="hf-5st6" class="pill" style="background:var(--surface); color:var(--cream-muted); font-size:10px;">PEN</span></div>
+                <div data-hf-id="hf-dlfz" style="display:flex; flex-direction:column; gap:10px;">
+                  <div data-hf-id="hf-1ef4"><div data-hf-id="hf-18p2" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;"><span data-hf-id="hf-xke5" style="font-size:13px; font-weight:600; color:var(--cream);">Alimentos</span><span data-hf-id="hf-4t78" class="mono" style="font-size:11px; color:var(--cream-muted);">S/. 680 · 24%</span></div><div data-hf-id="hf-lxwj" class="progress-track"><div data-hf-id="hf-ciim" class="progress-fill" style="width:24%; background:var(--expense);"></div></div></div>
+                  <div data-hf-id="hf-c4s8"><div data-hf-id="hf-wyke" style="display:flex; justify-content:space-between; margin-bottom:4px;"><span data-hf-id="hf-bfq1" style="font-size:13px; font-weight:600; color:var(--cream);">Transporte</span><span data-hf-id="hf-o864" class="mono" style="font-size:11px; color:var(--cream-muted);">S/. 420 · 15%</span></div><div data-hf-id="hf-drz7" class="progress-track"><div data-hf-id="hf-ai5e" class="progress-fill" style="width:15%; background:var(--expense);"></div></div></div>
+                  <div data-hf-id="hf-bqh7"><div data-hf-id="hf-lote" style="display:flex; justify-content:space-between; margin-bottom:4px;"><span data-hf-id="hf-ksy3" style="font-size:13px; font-weight:600; color:var(--cream);">Suscripciones</span><span data-hf-id="hf-0tgu" class="mono" style="font-size:11px; color:var(--cream-muted);">S/. 310 · 11%</span></div><div data-hf-id="hf-ddo6" class="progress-track"><div data-hf-id="hf-pxq6" class="progress-fill" style="width:11%; background:var(--info);"></div></div></div>
+                </div>
+              </div>
+            </div>
+            <div data-hf-id="hf-wysu" class="mock-shell" style="padding:18px; display:flex; flex-direction:column; gap:14px;">
+              <div data-hf-id="hf-whli" style="display:flex; justify-content:space-between; align-items:center;"><span data-hf-id="hf-pm2r" class="mono" style="font-size:11px; color:var(--cream-muted);">TENDENCIA · ÚLTIMOS 6 MESES · PEN</span><span data-hf-id="hf-6pln" style="display:flex; gap:6px;"><span data-hf-id="hf-apyc" style="width:10px; height:10px; border-radius:999px; background:var(--income);"></span><span data-hf-id="hf-bjl3" style="width:10px; height:10px; border-radius:999px; background:var(--expense);"></span><span data-hf-id="hf-2mhb" style="width:10px; height:10px; border-radius:999px; background:var(--orange);"></span></span></div>
+              <div data-hf-id="hf-12c3" style="height:180px; display:flex; align-items:end; gap:8px; padding:0 8px; border-left:1px solid var(--border-soft); border-bottom:1px solid var(--border-soft);">
+                <div data-hf-id="hf-tkmz" style="flex:1; display:flex; flex-direction:column; gap:6px; align-items:center;"><div data-hf-id="hf-idxv" style="width:100%; height:88px; border-radius:6px 6px 0 0; background:var(--income); opacity:0.9;"></div><div data-hf-id="hf-9u5l" class="mono" style="font-size:10px; color:var(--cream-muted);">may</div></div>
+                <div data-hf-id="hf-hb3v" style="flex:1; display:flex; flex-direction:column; gap:6px; align-items:center;"><div data-hf-id="hf-ayyt" style="width:100%; height:112px; border-radius:6px 6px 0 0; background:var(--income); opacity:0.9;"></div><div data-hf-id="hf-kzh1" class="mono" style="font-size:10px; color:var(--cream-muted);">jun</div></div>
+                <div data-hf-id="hf-gwsu" style="flex:1; display:flex; flex-direction:column; gap:6px; align-items:center;"><div data-hf-id="hf-h4a4" style="width:100%; height:96px; border-radius:6px 6px 0 0; background:var(--income); opacity:0.9;"></div><div data-hf-id="hf-ls33" class="mono" style="font-size:10px; color:var(--cream-muted);">jul</div></div>
+                <div data-hf-id="hf-giht" style="flex:1; display:flex; flex-direction:column; gap:6px; align-items:center;"><div data-hf-id="hf-u8wf" style="width:100%; height:132px; border-radius:6px 6px 0 0; background:var(--income); opacity:0.9;"></div><div data-hf-id="hf-owqp" class="mono" style="font-size:10px; color:var(--cream-muted);">ago</div></div>
+                <div data-hf-id="hf-g46s" style="flex:1; display:flex; flex-direction:column; gap:6px; align-items:center;"><div data-hf-id="hf-a1f3" style="width:100%; height:118px; border-radius:6px 6px 0 0; background:var(--income); opacity:0.9;"></div><div data-hf-id="hf-oj5w" class="mono" style="font-size:10px; color:var(--cream-muted);">sep</div></div>
+                <div data-hf-id="hf-ilhz" id="f06-bar" style="flex:1; display:flex; flex-direction:column; gap:6px; align-items:center;"><div data-hf-id="hf-uylu" style="width:100%; height:148px; border-radius:6px 6px 0 0; background:var(--orange);"></div><div data-hf-id="hf-mr14" class="mono" style="font-size:10px; color:var(--orange); font-weight:700;">oct</div></div>
+              </div>
+              <div data-hf-id="hf-ehsi" style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                <div data-hf-id="hf-8pd1" style="background:rgba(88,201,149,0.10); border:1px solid rgba(88,201,149,0.25); border-radius:10px; padding:12px; display:flex; justify-content:space-between; align-items:center;"><span data-hf-id="hf-w0y7" class="mono" style="font-size:11px; color:var(--income);">INGRESOS</span><span data-hf-id="hf-r9h6" style="font-size:16px; font-weight:700; color:var(--income);">▲ 12%</span></div>
+                <div data-hf-id="hf-3wb1" style="background:rgba(232,169,62,0.10); border:1px solid rgba(232,169,62,0.25); border-radius:10px; padding:12px; display:flex; justify-content:space-between; align-items:center;"><span data-hf-id="hf-qx6s" class="mono" style="font-size:11px; color:var(--orange);">NETO</span><span data-hf-id="hf-16h5" style="font-size:16px; font-weight:700; color:var(--orange);">▲ 32%</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FRAME 7 — Cierre 20.5-23 -->
+      <div data-hf-id="hf-v4mv" id="f07" class="clip" data-start="20.5" data-duration="2.5" style="opacity:0;">
+        <div data-hf-id="hf-cnln" id="f07-inner" class="inner" style="background:var(--orange); color:var(--ink); padding:52px 72px; justify-content:space-between;">
+          <div data-hf-id="hf-w3ah" style="display:flex; justify-content:space-between; align-items:center;">
+            <span data-hf-id="hf-l8de" class="kicker" style="color:#100F0E;">cashpt · proyecto personal</span>
+            <span data-hf-id="hf-7xss" class="mono" style="font-size:12px; color:rgba(16,15,14,0.82);">linkedin · portfolio</span>
+          </div>
+          <div data-hf-id="hf-uwu7" style="flex:1; display:flex; flex-direction:column; justify-content:center; align-items:flex-start; gap:18px;">
+            <div data-hf-id="hf-0hzt" style="display:flex; align-items:center; gap:16px;">
+              <div data-hf-id="hf-d9or" style="width:56px; height:56px; border-radius:14px; background:var(--ink); display:grid; place-items:center; color:var(--orange); font-size:28px; font-weight:800;">₡</div>
+              <span data-hf-id="hf-6s1t" class="kicker" style="color:#100F0E;">svelte 5 · tailwind · supabase · pwa ready</span>
+            </div>
+            <div data-hf-id="hf-yoex" class="display" data-layout-allow-overlap="" style="font-size:188px; color:var(--ink); line-height:0.88;">cashpt</div>
+            <div data-hf-id="hf-cea3" style="display:flex; gap:14px; align-items:center;"><div data-hf-id="hf-6vr1" class="rule" style="background:var(--ink);"></div><span data-hf-id="hf-9psg" class="lead" style="font-size:22px; color:#100F0E;">finanzas bajo control.</span></div>
+            <div data-hf-id="hf-7z6b" style="display:flex; gap:10px; margin-top:12px;">
+              <span data-hf-id="hf-uar6" class="pill" style="background:var(--ink); color:var(--cream); border-color:var(--ink);">ver demo</span>
+              <span data-hf-id="hf-b684" class="pill" style="background:transparent; color:var(--ink); border-color:rgba(16,15,14,0.22);">github</span>
+              <span data-hf-id="hf-8g3z" class="mono" style="font-size:11px; color:rgba(16,15,14,0.5); align-self:center; margin-left:8px;">stack: typescript · sveltekit · postgres · auth · storage</span>
+            </div>
+          </div>
+          <div data-hf-id="hf-lklq" style="height:1px; background:#100F0E;"></div>
+        </div>
+      </div>
+
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      const easeOut = "power3.out";
+      const easeInOut = "power2.inOut";
+
+      // Ensure later clips start hidden (framework will manage clip visibility, but inner must be hidden for exit hard-kill pattern)
+      gsap.set(["#f03","#f04","#f05","#f06","#f07"], { opacity: 0 });
+      gsap.set("#f02", { opacity: 1 }); // f02 will be revealed via clip start; keep inner visible
+
+      // FRAME 1 — Hook (inner handles exit + hard kill)
+      tl.from("#f01 .display", { y: 80, opacity:0, duration:0.7, ease:easeOut }, 0.15);
+      tl.from("#f01 .lead", { y:20, opacity:0, duration:0.6, ease:easeOut }, 0.55);
+      tl.from("#f01 .rule", { scaleX:0, transformOrigin:"left center", duration:0.5, ease:easeOut }, 0.35);
+      tl.to("#f01-inner", { opacity:0, scale:0.98, filter:"blur(6px)", duration:0.45, ease:easeInOut }, 2.05);
+      tl.set("#f01-inner", { opacity:0 }, 2.5);
+
+      // FRAME 2 — Product
+      tl.from("#f02 .display", { scale:0.92, opacity:0, duration:0.6, ease:easeOut }, 2.5);
+      tl.from("#f02 .h2", { y:30, opacity:0, duration:0.55, ease:easeOut }, 2.75);
+      tl.from("#f02 .lead", { opacity:0, duration:0.5 }, 3.0);
+      tl.from("#f02 .rule", { scaleX:0, duration:0.4 }, 2.65);
+      tl.to("#f02-inner", { opacity:0, y:-20, duration:0.4, ease:easeInOut }, 4.6);
+      tl.set("#f02-inner", { opacity:0 }, 5.0);
+
+      // FRAME 3 — Cuenta
+      tl.fromTo("#f03", { opacity:0 }, { opacity:1, duration:0.01 }, 5);
+      tl.from("#f03 .h2", { x:-40, opacity:0, duration:0.6, ease:easeOut }, 5.2);
+      tl.from("#f03-b1", { x:-20, opacity:0, duration:0.4 }, 5.45);
+      tl.from("#f03-b2", { x:-20, opacity:0, duration:0.4 }, 5.65);
+      tl.from("#f03-b3", { x:-20, opacity:0, duration:0.4 }, 5.85);
+      tl.from("#f03-mock", { y:40, opacity:0, duration:0.6, ease:easeOut }, 5.15);
+      tl.from("#f03-cursor", { opacity:0, duration:0.2, repeat:5, yoyo:true, ease:"none" }, 5.5);
+      tl.to("#f03-inner", { opacity:0, duration:0.35 }, 8.65);
+      tl.set("#f03-inner", { opacity:0 }, 9.0);
+
+      // FRAME 4 — Movimiento
+      tl.fromTo("#f04", { opacity:0 }, { opacity:1, duration:0.01 }, 9);
+      tl.from("#f04-mock", { y:40, opacity:0, duration:0.55, ease:easeOut }, 9);
+      tl.from("#f04 .h2", { x:40, opacity:0, duration:0.6, ease:easeOut }, 9.25);
+      tl.from("#f04-step1", { x:20, opacity:0, duration:0.35 }, 9.6);
+      tl.from("#f04-step2", { x:20, opacity:0, duration:0.35 }, 9.85);
+      tl.from("#f04-step3", { x:20, opacity:0, duration:0.35 }, 10.1);
+      tl.from("#f04-type-expense", { scale:0.96, opacity:0, duration:0.35 }, 9.3);
+      tl.from("#f04-list", { y:16, opacity:0, duration:0.45 }, 10.4);
+      tl.to("#f04-inner", { opacity:0, x:-40, duration:0.4, ease:easeInOut }, 13.1);
+      tl.set("#f04-inner", { opacity:0 }, 13.5);
+
+      // FRAME 5 — Transfer/Presupuesto
+      tl.fromTo("#f05", { opacity:0 }, { opacity:1, duration:0.01 }, 13.5);
+      tl.from("#f05 .mock-shell:nth-child(1)", { y:30, opacity:0, duration:0.5, ease:easeOut }, 13.5);
+      tl.from("#f05 .mock-shell:nth-child(2)", { y:30, opacity:0, duration:0.5, ease:easeOut }, 13.65);
+      tl.from("#f05-bar", { scaleX:0, transformOrigin:"left center", duration:0.8, ease:easeOut }, 14.1);
+      tl.from("#f05 .lead", { opacity:0, duration:0.4, stagger:0.08 }, 14.6);
+      tl.to("#f05-inner", { opacity:0, filter:"blur(4px)", duration:0.4 }, 16.6);
+      tl.set("#f05-inner", { opacity:0 }, 17.0);
+
+      // FRAME 6 — Reportes
+      tl.fromTo("#f06", { opacity:0 }, { opacity:1, duration:0.01 }, 17);
+      tl.from("#f06-n1", { y:20, opacity:0, duration:0.4 }, 17.0);
+      tl.from("#f06-n2", { y:20, opacity:0, duration:0.4 }, 17.12);
+      tl.from("#f06-n3", { y:20, opacity:0, duration:0.4 }, 17.24);
+      tl.from("#f06-bar", { scaleY:0, transformOrigin:"bottom center", duration:0.6, ease:easeOut }, 17.5);
+      tl.from("#f06 .mock-shell", { y:24, opacity:0, duration:0.5, ease:easeOut, stagger:0.08 }, 17.0);
+      tl.to("#f06-inner", { opacity:0, scale:0.985, duration:0.4, ease:easeInOut }, 20.05);
+      tl.set("#f06-inner", { opacity:0 }, 20.5);
+
+      // FRAME 7 — Cierre
+      tl.fromTo("#f07", { opacity:0 }, { opacity:1, duration:0.01 }, 20.5);
+      tl.from("#f07 .display", { scale:0.9, opacity:0, duration:0.6, ease:easeOut }, 20.5);
+      tl.from("#f07 .lead", { y:20, opacity:0, duration:0.5 }, 20.8);
+      tl.from("#f07 .pill", { y:12, opacity:0, duration:0.4, stagger:0.07 }, 21.05);
+
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>
